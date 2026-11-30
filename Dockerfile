@@ -2,7 +2,7 @@
 # skills-catalog-cloud: the public skills catalog (pinned in VERSIONS) plus the `skills` MCP server and the catalog
 # panel, in one image. Public data only. Two commands, no entrypoint:
 #   run-mcp.sh    mcp-stdio-pool-bridge on :3018 (/mcp, /healthz) running `python -m skills_mcp.server` on stdio
-#   run-panel.sh  python tools/panel.py on :8080 (/, /catalog.json, /healthz, /api/uso, /api/logs)
+#   run-panel.sh  python tools/panel.py on :8080 (/, /catalog.json, /healthz, /api/uso, /api/logs; English UI)
 
 ARG PYTHON_IMAGE=python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
 ARG NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
@@ -36,13 +36,22 @@ LABEL org.opencontainers.image.title="skills-catalog-cloud" \
       org.opencontainers.image.description="Public skills catalog with the skills MCP server and the catalog panel" \
       org.opencontainers.image.licenses="Apache-2.0"
 
+# Debian security updates on top of the pinned base: consumers mirror this image behind a gate that refuses any fixable
+# CRITICAL or HIGH finding, and the base digest lags the bookworm security archive.
+RUN apt-get update \
+    && apt-get -y upgrade --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=bridge /usr/local/bin/node /usr/local/bin/node
 COPY --from=bridge /opt/bridge /opt/bridge
 
 COPY app/skills_mcp/requirements.txt /app/skills_mcp/requirements.txt
 RUN python -m venv /opt/venv \
     && /opt/venv/bin/pip install --no-cache-dir --disable-pip-version-check pip==26.2.2 \
-    && /opt/venv/bin/pip install --no-cache-dir --disable-pip-version-check -r /app/skills_mcp/requirements.txt
+    && /opt/venv/bin/pip install --no-cache-dir --disable-pip-version-check -r /app/skills_mcp/requirements.txt \
+    && /opt/venv/bin/pip uninstall -y --disable-pip-version-check pip
+# pip leaves the venv once it has installed the requirements: nothing runs it, and its vendored copies of urllib3,
+# msgpack and setuptools would only add findings to the image scan.
 
 COPY app /app
 COPY --from=catalog /opt/catalogo /opt/catalogo
@@ -54,8 +63,9 @@ ENV PATH=/opt/venv/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     HOME=/tmp \
-    CATALOGO_DIR=/opt/catalogo/plugins/catalogo \
-    CATALOGO_JSON=/opt/catalogo/docs/catalog.json
+    CATALOGO_DIR=/opt/catalogo/plugins/catalogo
+# No CATALOG_JSON here: run-panel.sh defaults it to the baked catalog.json, after the deprecated CATALOGO_JSON, so an
+# image-level default cannot shadow either name.
 
 WORKDIR /app
 USER 65534:65534

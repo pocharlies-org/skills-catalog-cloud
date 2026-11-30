@@ -7,11 +7,13 @@
 
 MCP checks: initialize, tools/list has skill_search and skill_load, skill_search "architecture diagram" lists at least
 one skill, and skill_load of a copied skill (no GitHub access needed) returns its SKILL.md. Panel checks: /healthz,
-/ is the explorer page, /catalog.json has `total` == number of skills (== N when given). Exit 0 only if all pass.
+/ is the English explorer page (Usage tab, no Spanish "Uso" label), /catalog.json has `total` == number of skills (== N
+when given), /api/uso answers (200 with Loki, 502 `loki_no_disponible` without). Exit 0 only if all pass.
 """
 import json
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 
 QUERY = "architecture diagram"
@@ -105,20 +107,29 @@ def panel(base, expected=None):
     base = base.rstrip("/")
 
     def get(path):
-        with urllib.request.urlopen(base + path, timeout=30) as r:
-            return r.status, r.read()
+        try:
+            with urllib.request.urlopen(base + path, timeout=60) as r:
+                return r.status, r.read()
+        except urllib.error.HTTPError as e:
+            return e.code, e.read()
 
     health = get("/healthz")
     page = get("/")
     status, raw = get("/catalog.json")
     cat = json.loads(raw)
     n = len(cat.get("skills", []))
+    usage = get("/api/uso")
+    usage_error = json.loads(usage[1] or b"{}").get("error") if usage[0] != 200 else None
     print(f"catalog.json: tag={cat.get('tag')} repo={cat.get('repo')} total={cat.get('total')} skills={n}")
     return all([
         check(health == (200, b"ok"), "/healthz is ok"),
         check(page[0] == 200 and b"<html" in page[1][:2000].lower(), "/ serves the explorer page"),
+        check(b'<html lang="en">' in page[1] and b">Usage<" in page[1] and b">Uso<" not in page[1],
+              "/ is the English page: Usage tab, no Uso label"),
         check(status == 200 and n > 0 and cat.get("total") == n, f"/catalog.json serves {n} skills (total={cat.get('total')})"),
         check(expected is None or n == expected, f"skills == expected {expected}"),
+        check(usage[0] == 200 or (usage[0] == 502 and usage_error == "loki_no_disponible"),
+              f"/api/uso answers {usage[0]} {usage_error or ''}".rstrip()),
     ])
 
 
