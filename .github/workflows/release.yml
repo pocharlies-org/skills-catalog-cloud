@@ -1,0 +1,130 @@
+name: release
+
+# A tag vX.Y.Z builds the image, smoke-tests it (panel, MCP over stdio, MCP through the bridge) and publishes it,
+# multi-arch, with SLSA provenance and an SBOM, to ghcr.io/<owner>/skills-catalog-cloud:<tag>. Docker Hub too when the
+# repository has the secrets DOCKERHUB_USERNAME + DOCKERHUB_TOKEN and the variable DOCKERHUB_NAMESPACE.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      DOCKERHUB_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE }}
+      HAS_DOCKERHUB: ${{ secrets.DOCKERHUB_TOKEN != '' && secrets.DOCKERHUB_USERNAME != '' && vars.DOCKERHUB_NAMESPACE != '' }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Image names
+        id: names
+        run: |
+          set -eu
+          owner="$(printf '%s' "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          images="ghcr.io/${owner}/skills-catalog-cloud"
+          if [ "${HAS_DOCKERHUB}" = "true" ]; then
+            images="${images}"$'\n'"docker.io/${DOCKERHUB_NAMESPACE}/skills-catalog-cloud"
+          fi
+          { echo "images<<EOF"; echo "${images}"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+          echo "ghcr=ghcr.io/${owner}/skills-catalog-cloud" >> "$GITHUB_OUTPUT"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build for the smoke test (linux/amd64, local)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          provenance: false
+          tags: skills-catalog-cloud:smoke
+          cache-to: type=gha,mode=max
+          cache-from: type=gha
+
+      - name: Smoke test
+        run: |
+          set -eu
+          . ./VERSIONS
+          docker run -d --name panel -p 8080:8080 skills-catalog-cloud:smoke run-panel.sh
+          docker run -d --name mcp --read-only --tmpfs /tmp -p 3018:3018 skills-catalog-cloud:smoke run-mcp.sh
+          sleep 8
+          python3 -I tests/smoke.py panel http://127.0.0.1:8080 "${CATALOG_SKILLS}"
+          python3 -I tests/smoke.py stdio docker run -i --rm skills-catalog-cloud:smoke python -m skills_mcp.server
+          python3 -I tests/smoke.py http http://127.0.0.1:3018
+          docker run --rm skills-catalog-cloud:smoke sh -c 'test "$(id -u)" = 65534 && test "$HOME" = /tmp && test -d /opt/catalogo/plugins/catalogo && test -f /opt/catalogo/docs/catalog.json'
+
+      - name: Smoke test logs
+        if: always()
+        run: |
+          docker logs panel 2>&1 | tail -20 || true
+          docker logs mcp 2>&1 | tail -20 || true
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Log in to Docker Hub
+        if: env.HAS_DOCKERHUB == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Metadata
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ steps.names.outputs.images }}
+          tags: |
+            type=ref,event=tag
+            type=sha,format=long
+          labels: |
+            org.opencontainers.image.title=skills-catalog-cloud
+            org.opencontainers.image.licenses=Apache-2.0
+
+      - name: Build and push (linux/amd64, linux/arm64)
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: mode=max
+          sbom: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
+          cache-from: type=gha
+
+      - name: Summary
+        run: |
+          {
+            echo "### skills-catalog-cloud ${GITHUB_REF_NAME}"
+            echo
+            echo "- digest: \`${{ steps.push.outputs.digest }}\`"
+            echo "- ref: \`${{ steps.names.outputs.ghcr }}:${GITHUB_REF_NAME}@${{ steps.push.outputs.digest }}\`"
+            echo
+            echo '```'
+            cat VERSIONS
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

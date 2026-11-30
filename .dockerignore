@@ -1,0 +1,6 @@
+.git
+.github
+**/__pycache__
+*.pyc
+bridge/node_modules
+tests

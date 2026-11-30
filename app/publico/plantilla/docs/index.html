@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo de skills</title>
+<meta name="description" content="Explora el catálogo de skills para Claude Code: búsqueda, filtros, categorías y novedades entre versiones.">
+<style>
+:root {
+  /* un valor por token para cada modo: el sistema decide con color-scheme; el botón lo fija con data-theme */
+  color-scheme: light dark;
+  --plane: light-dark(#eef1f7, #0c0e13);
+  --blob-1: light-dark(#a9c8ff, #1d3f78);
+  --blob-2: light-dark(#ffc9a8, #6b3317);
+  --blob-3: light-dark(#a6ead9, #0f5245);
+  --glass: light-dark(rgba(255, 255, 255, 0.62), rgba(26, 29, 37, 0.62));
+  --glass-strong: light-dark(rgba(255, 255, 255, 0.82), rgba(30, 33, 42, 0.86));
+  --hairline: light-dark(rgba(15, 23, 42, 0.10), rgba(255, 255, 255, 0.09));
+  --hairline-strong: light-dark(rgba(15, 23, 42, 0.18), rgba(255, 255, 255, 0.18));
+  --ink: light-dark(#161a22, #eceef3);
+  --ink-2: light-dark(#5a6272, #a3aab8);
+  --ink-3: light-dark(#7d8595, #848b99);
+  --accent: light-dark(#1f6fd6, #5aa2f5);
+  --accent-wash: light-dark(rgba(31, 111, 214, 0.10), rgba(90, 162, 245, 0.14));
+  --chip: light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.05));
+  --grid: light-dark(#e2e5ec, #2a2e38);
+  --axis: light-dark(#c2c7d0, #474c58);
+  --s1: light-dark(#257de0, #338ced);
+  --s2: light-dark(#f47230, #e76624);
+  --s3: light-dark(#00b894, #00a888);
+  --s4: light-dark(#f2a600, #d28e05);
+  --ok: light-dark(#0a7d1e, #53c556);
+  --bad: light-dark(#c62f30, #f07071);
+  --warn-bg: light-dark(rgba(242, 166, 0, 0.16), rgba(210, 142, 5, 0.18));
+  --code-bg: light-dark(rgba(15, 23, 42, 0.06), rgba(255, 255, 255, 0.06));
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--plane); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh; overflow-x: hidden;
+}
+.blobs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.blobs i { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.55; }
+.blobs i:nth-child(1) { width: 46vw; height: 46vw; left: -12vw; top: -14vw; background: var(--blob-1); }
+.blobs i:nth-child(2) { width: 38vw; height: 38vw; right: -10vw; top: 18vh; background: var(--blob-2); }
+.blobs i:nth-child(3) { width: 42vw; height: 42vw; left: 24vw; bottom: -22vw; background: var(--blob-3); }
+.wrap { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 24px 16px 64px; }
+.glass {
+  background: var(--glass); border: 1px solid var(--hairline); border-radius: 16px;
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+}
+header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 16px 20px; }
+header.top h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+.sub { color: var(--ink-2); font-size: 13px; }
+.spacer { flex: 1; }
+button, select, input { font: inherit; color: inherit; }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid var(--hairline); background: var(--chip); }
+.seg button { border: 0; background: transparent; padding: 4px 12px; border-radius: 999px; cursor: pointer; color: var(--ink-2); font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--glass-strong); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+nav.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 16px 0; }
+nav.tabs button {
+  border: 1px solid transparent; background: transparent; color: var(--ink-2); padding: 8px 14px;
+  border-radius: 10px; cursor: pointer; white-space: nowrap; font-weight: 550;
+}
+nav.tabs button[aria-selected="true"] { background: var(--glass-strong); color: var(--ink); border-color: var(--hairline); }
+nav.tabs button.privada::after { content: "privado"; margin-left: 6px; font-size: 11px; font-weight: 500; color: var(--ink-3); }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, .card:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.panel { padding: 16px; }
+.panel + .panel { margin-top: 16px; }
+.panel h2 { margin: 0 0 12px; font-size: 15px; font-weight: 650; }
+.panel h2 small { font-weight: 450; color: var(--ink-2); margin-left: 6px; }
+.filtros { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.buscar {
+  flex: 1 1 260px; min-width: 0; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--hairline-strong);
+  background: var(--glass-strong); outline: none;
+}
+select, input[type="date"], input.campo {
+  padding: 7px 10px; border-radius: 10px; border: 1px solid var(--hairline-strong); background: var(--glass-strong); max-width: 100%;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  border: 1px solid var(--hairline); background: var(--chip); color: var(--ink-2); border-radius: 999px;
+  padding: 3px 10px; font-size: 13px; cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--accent-wash); border-color: var(--accent); color: var(--ink); }
+.chip .n { color: var(--ink-3); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.fila { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 10px; }
+.fila > span.et { font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; min-width: 54px; }
+.resumen { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 2px 10px; color: var(--ink-2); font-size: 13px; }
+.linkbtn { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; font-size: 13px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.card { padding: 14px 16px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; text-align: left; transition: background 0.12s; }
+.card:hover { background: var(--glass-strong); }
+.card h3 { margin: 0; font-size: 15px; font-weight: 620; word-break: break-word; }
+.card p { margin: 0; color: var(--ink-2); font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.tag { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--hairline); color: var(--ink-2); background: var(--chip); }
+.tag.verificada { border-color: color-mix(in srgb, var(--ok) 45%, transparent); color: var(--ink); }
+.tag.verificada::before { content: "✓ "; color: var(--ok); }
+.tag.candidata::before { content: "◌ "; color: var(--ink-3); }
+.tag.retirada { text-decoration: line-through; }
+.vacio { padding: 32px; text-align: center; color: var(--ink-2); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.kpi { padding: 14px 16px; }
+.kpi .v { font-size: 28px; font-weight: 650; letter-spacing: -0.02em; }
+.kpi .k { color: var(--ink-2); font-size: 13px; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.dos > .panel + .panel { margin-top: 0; }
+.barras { display: grid; grid-template-columns: minmax(90px, max-content) 1fr; gap: 6px 12px; align-items: center; }
+.barras .nom { font-size: 13px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+.barras button.nom { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; }
+.barras button.nom:hover { color: var(--accent); }
+.pista { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.barra { height: 14px; background: var(--s1); border-radius: 0 4px 4px 0; min-width: 2px; }
+.pista .val { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+th { color: var(--ink-2); font-weight: 550; font-size: 12px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.mono, code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+.tabla { overflow-x: auto; }
+.tabla.logs td { white-space: nowrap; }
+.tabla.logs td:nth-child(4) { white-space: normal; min-width: 160px; }
+.ok { color: var(--ok); } .ko { color: var(--bad); }
+.nota { font-size: 13px; color: var(--ink-2); margin: 0; }
+.aviso { font-size: 13px; padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); margin-bottom: 12px; }
+dialog {
+  border: 1px solid var(--hairline); border-radius: 18px; padding: 0; width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px); background: var(--glass-strong); color: var(--ink);
+  -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%);
+}
+dialog::backdrop { background: rgba(8, 10, 14, 0.35); }
+.ficha { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.ficha header { display: flex; gap: 12px; align-items: flex-start; }
+.ficha h2 { margin: 0; font-size: 19px; word-break: break-word; }
+.ficha p { margin: 0; }
+.ficha dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; font-size: 13.5px; }
+.ficha dt { color: var(--ink-2); }
+.ficha dd { margin: 0; word-break: break-word; }
+.cerrar { margin-left: auto; border: 1px solid var(--hairline); background: var(--chip); border-radius: 10px; width: 34px; height: 34px; cursor: pointer; flex: none; }
+pre { margin: 0; padding: 12px; border-radius: 10px; background: var(--code-bg); overflow-x: auto; white-space: pre; }
+.copiar { align-self: flex-start; border: 1px solid var(--hairline-strong); background: var(--chip); border-radius: 10px; padding: 6px 12px; cursor: pointer; }
+a { color: var(--accent); }
+.leyenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 8px; }
+.leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+svg.chart { width: 100%; height: 240px; display: block; overflow: visible; }
+svg.chart text { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+svg.chart .seg:hover, svg.chart .seg:focus { opacity: 0.8; outline: none; }
+#tip {
+  position: fixed; z-index: 50; pointer-events: none; padding: 8px 10px; border-radius: 10px; font-size: 12.5px;
+  background: var(--glass-strong); border: 1px solid var(--hairline-strong); color: var(--ink);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); display: none; max-width: 260px;
+}
+#tip b { font-size: 14px; }
+.cargando { opacity: 0.5; transition: opacity 0.15s; }
+footer { margin-top: 28px; color: var(--ink-3); font-size: 12.5px; text-align: center; }
+[hidden] { display: none !important; }
+@media (max-width: 760px) {
+  .dos { grid-template-columns: 1fr; }
+  header.top { padding: 14px 16px; }
+  .kpi .v { font-size: 24px; }
+  .barras .nom { max-width: 140px; }
+  .filtros select, .filtros input.campo { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (forced-colors: active) { .barra, svg.chart .seg { forced-color-adjust: none; } }
+</style>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="wrap">
+  <header class="top glass">
+    <div>
+      <h1>Catálogo de skills</h1>
+      <div class="sub" id="cabecera">Cargando…</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="seg" role="group" aria-label="Tema">
+      <button type="button" data-tema="light" aria-pressed="false">Claro</button>
+      <button type="button" data-tema="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-tema="dark" aria-pressed="false">Oscuro</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button role="tab" data-tab="explorar" aria-selected="true">Explorar</button>
+    <button role="tab" data-tab="categorias" aria-selected="false">Categorías</button>
+    <button role="tab" data-tab="novedades" aria-selected="false">Novedades</button>
+    <button role="tab" data-tab="uso" aria-selected="false" class="privada" hidden>Uso</button>
+    <button role="tab" data-tab="logs" aria-selected="false" class="privada" hidden>Logs</button>
+  </nav>
+
+  <main>
+    <section id="tab-explorar" role="tabpanel">
+      <div class="panel glass">
+        <div class="filtros">
+          <input id="q" class="buscar" type="search" placeholder="Buscar por nombre, descripción, tema o rol…" aria-label="Buscar skills" autocomplete="off">
+          <select id="f-tema" aria-label="Tema"><option value="">Todos los temas</option></select>
+          <select id="f-rol" aria-label="Rol"><option value="">Todos los roles</option></select>
+          <select id="f-fuente" aria-label="Fuente"><option value="">Todas las fuentes</option></select>
+        </div>
+        <div class="fila"><span class="et">Estado</span><div class="chips" id="c-estado"></div></div>
+        <div class="fila"><span class="et">Origen</span><div class="chips" id="c-origen"></div></div>
+        <div class="fila"><span class="et">Tipo</span><div class="chips" id="c-tipo"></div></div>
+      </div>
+      <div class="resumen"><span id="n-res" aria-live="polite"></span><button class="linkbtn" id="limpiar" type="button">Quitar filtros</button></div>
+      <div class="grid" id="lista"></div>
+    </section>
+
+    <section id="tab-categorias" role="tabpanel" hidden>
+      <div class="kpis" id="kpis-cat"></div>
+      <div class="dos">
+        <div class="panel glass"><h2>Temas <small>skills por tema · pulsa para filtrar</small></h2><div class="barras" id="b-temas"></div></div>
+        <div class="panel glass"><h2>Roles <small>skills por rol · sin rol = todos</small></h2><div class="barras" id="b-roles"></div></div>
+      </div>
+      <div class="panel glass" style="margin-top:16px"><h2>Fuentes <small>repos de origen de las fichas</small></h2><div class="barras" id="b-fuentes"></div></div>
+    </section>
+
+    <section id="tab-novedades" role="tabpanel" hidden>
+      <div class="panel glass" id="novedades"></div>
+    </section>
+
+    <div id="filtros-privados" hidden>
+      <div class="panel glass">
+        <div class="filtros">
+          <div class="seg" role="group" aria-label="Periodo" id="periodo">
+            <button type="button" data-dias="1" aria-pressed="false">Hoy</button>
+            <button type="button" data-dias="7" aria-pressed="true">7 días</button>
+            <button type="button" data-dias="14" aria-pressed="false">14 días</button>
+          </div>
+          <label class="sub">Desde <input type="date" id="u-desde"></label>
+          <label class="sub">Hasta <input type="date" id="u-hasta"></label>
+          <select id="u-user" aria-label="Usuario"><option value="">Todos los usuarios</option></select>
+          <select id="u-tool" aria-label="Tool">
+            <option value="">Todas las tools</option><option>skill_search</option><option>skill_load</option><option>skill_propose</option><option>skill_buscar</option>
+          </select>
+          <input id="u-skill" class="campo" placeholder="skill" aria-label="Skill" list="dl-skills" size="16">
+          <datalist id="dl-skills"></datalist>
+        </div>
+        <p class="nota" style="margin-top:10px">El uso solo cuenta las llamadas al MCP alojado. Las instalaciones locales por stdio no envían datos de uso.</p>
+      </div>
+      <div id="uso-error" class="aviso" hidden style="margin-top:16px"></div>
+    </div>
+
+    <section id="tab-uso" role="tabpanel" hidden>
+      <div id="uso-cuerpo">
+        <div class="kpis" id="kpis-uso" style="margin-top:16px"></div>
+        <div class="panel glass" style="margin-top:16px">
+          <h2>Llamadas por día y tool</h2>
+          <div class="leyenda" id="leyenda-dia"></div>
+          <div id="c-dia"></div>
+          <details style="margin-top:8px"><summary class="sub">Ver como tabla</summary><div class="tabla" id="t-dia"></div></details>
+        </div>
+        <div class="dos">
+          <div class="panel glass"><h2>Skills cargadas <small>skill_load</small></h2><div class="barras" id="b-cargadas"></div></div>
+          <div class="panel glass"><h2>Por usuario</h2><div class="barras" id="b-users"></div></div>
+        </div>
+        <div class="dos">
+          <div class="panel glass"><h2>Top de búsquedas <small>skill_search</small></h2><div class="tabla" id="t-busquedas"></div></div>
+          <div class="panel glass"><h2>Latencia por tool <small>ms</small></h2><div class="tabla" id="t-latencias"></div></div>
+        </div>
+        <div class="dos">
+          <div class="panel glass"><h2>Errores</h2><div class="tabla" id="t-errores"></div></div>
+          <div class="panel glass"><h2>Nunca cargadas <small id="n-nunca"></small></h2><div class="chips" id="nunca"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-logs" role="tabpanel" hidden>
+      <div class="panel glass" style="margin-top:16px"><h2>Llamadas <small>las 300 más recientes del periodo, con estos filtros</small></h2><div class="tabla logs" id="t-logs"></div></div>
+    </section>
+  </main>
+
+  <footer>
+    Datos: <a href="catalog.json">catalog.json</a> · generado del catálogo, sin datos de uso ni telemetría.
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="f-nombre"><div class="ficha" id="ficha"></div></dialog>
+<div id="tip" role="status"></div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const el = (tag, attrs = {}, ...hijos) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "text") n.textContent = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const h of hijos.flat()) if (h != null) n.append(h);
+  return n;
+};
+const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("es-ES"));
+const guarda = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+const lee = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+
+/* ---------- tema ---------- */
+function ponTema(t) {
+  if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+  document.querySelectorAll("[data-tema]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tema === t)));
+  guarda("tema", t);
+}
+document.querySelectorAll("[data-tema]").forEach((b) => b.addEventListener("click", () => ponTema(b.dataset.tema)));
+ponTema(lee("tema") || "auto");
+
+/* ---------- pestañas ---------- */
+const TABS = ["explorar", "categorias", "novedades", "uso", "logs"];
+function abreTab(t, empuja = true) {
+  if (!TABS.includes(t) || document.querySelector(`[data-tab="${t}"]`).hidden) t = "explorar";
+  document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  TABS.forEach((x) => { $("#tab-" + x).hidden = x !== t; });
+  $("#filtros-privados").hidden = !(t === "uso" || t === "logs");
+  if (empuja && location.hash.slice(1).split("/")[0] !== t) history.replaceState(null, "", "#" + t);
+  if (t === "uso" || t === "logs") cargaUso();
+}
+document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => abreTab(b.dataset.tab)));
+
+/* ---------- catálogo ---------- */
+let CAT = { skills: [] };
+const F = { q: "", tema: "", rol: "", fuente: "", estado: new Set(), origen: new Set(), tipo: new Set() };
+const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+function cuenta(prop) {
+  const m = new Map();
+  for (const s of CAT.skills) for (const v of [].concat(s[prop] ?? [])) m.set(v, (m.get(v) || 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
+}
+
+function chips(id, prop, set) {
+  const c = $(id); c.replaceChildren();
+  for (const [v, n] of cuenta(prop)) {
+    c.append(el("button", { type: "button", class: "chip", "aria-pressed": String(set.has(v)), onclick: (e) => {
+      set.has(v) ? set.delete(v) : set.add(v); e.currentTarget.setAttribute("aria-pressed", String(set.has(v))); pinta();
+    } }, v, el("span", { class: "n", text: n })));
+  }
+}
+
+function opciones(id, prop, etiqueta) {
+  const s = $(id);
+  s.replaceChildren(el("option", { value: "", text: etiqueta }));
+  for (const [v, n] of cuenta(prop)) s.append(el("option", { value: v, text: `${v} (${n})` }));
+}
+
+function coincide(s) {
+  if (F.estado.size && !F.estado.has(s.estado)) return false;
+  if (F.origen.size && !F.origen.has(s.origen)) return false;
+  if (F.tipo.size && !F.tipo.has(s.tipo)) return false;
+  if (F.tema && !s.temas.includes(F.tema)) return false;
+  if (F.rol && !s.roles.includes(F.rol)) return false;
+  if (F.fuente && s.fuente !== F.fuente) return false;
+  if (!F.q) return true;
+  const texto = norm([s.name, s.description, s.temas.join(" "), s.roles.join(" "), s.fuente].join(" "));
+  return norm(F.q).split(/\s+/).filter(Boolean).every((p) => texto.includes(p));
+}
+
+function tarjeta(s) {
+  return el("article", { class: "card glass", tabindex: "0", role: "button", "aria-label": `Ficha de ${s.name}`,
+    onclick: () => abreFicha(s.name), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abreFicha(s.name); } } },
+    el("h3", { text: s.name }),
+    el("p", { text: s.description }),
+    el("div", { class: "meta" },
+      el("span", { class: "tag " + s.estado, text: s.estado }),
+      el("span", { class: "tag", text: s.tipo }),
+      s.temas.slice(0, 3).map((t) => el("span", { class: "tag", text: t }))));
+}
+
+function pinta() {
+  const res = CAT.skills.filter(coincide);
+  $("#n-res").textContent = `${fmt(res.length)} de ${fmt(CAT.skills.length)} skills`;
+  const l = $("#lista"); l.replaceChildren();
+  if (!res.length) l.append(el("div", { class: "vacio glass", text: "Ninguna skill con esos filtros." }));
+  const frag = document.createDocumentFragment();
+  res.forEach((s) => frag.append(tarjeta(s)));
+  l.append(frag);
+}
+
+function limpia() {
+  Object.assign(F, { q: "", tema: "", rol: "", fuente: "" });
+  F.estado.clear(); F.origen.clear(); F.tipo.clear();
+  $("#q").value = ""; $("#f-tema").value = ""; $("#f-rol").value = ""; $("#f-fuente").value = "";
+  document.querySelectorAll("#tab-explorar .chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
+  pinta();
+}
+$("#limpiar").addEventListener("click", limpia);
+$("#q").addEventListener("input", (e) => { F.q = e.target.value; pinta(); });
+$("#f-tema").addEventListener("change", (e) => { F.tema = e.target.value; pinta(); });
+$("#f-rol").addEventListener("change", (e) => { F.rol = e.target.value; pinta(); });
+$("#f-fuente").addEventListener("change", (e) => { F.fuente = e.target.value; pinta(); });
+
+/* ---------- ficha ---------- */
+function enlace(s) {
+  if (s.fuente && s.ruta) return `https://github.com/${s.fuente}/blob/${s.rama || "HEAD"}/${s.ruta}`;
+  if (s.url) return s.url;
+  if (CAT.repo) return `https://github.com/${CAT.repo}/tree/${CAT.ref || "main"}/${CAT.base || ""}${s.name}`;
+  return null;
+}
+function abreFicha(nombre, empuja = true) {
+  const s = CAT.skills.find((x) => x.name === nombre);
+  if (!s) return;
+  const url = enlace(s);
+  const cmd = [...(CAT.instalar || []), `# en la sesión: skill_load("${s.name}")`].join("\n");
+  const fila = (k, v) => [el("dt", { text: k }), el("dd", {}, v)];
+  $("#ficha").replaceChildren(
+    el("header", {},
+      el("div", {}, el("h2", { id: "f-nombre", text: s.name }),
+        el("div", { class: "meta", style: "margin-top:6px" }, el("span", { class: "tag " + s.estado, text: s.estado }), el("span", { class: "tag", text: "v" + (s.version ?? "?") }), el("span", { class: "tag", text: s.tipo }))),
+      el("button", { class: "cerrar", type: "button", "aria-label": "Cerrar", text: "✕", onclick: () => $("#dlg").close() })),
+    el("p", { text: s.description }),
+    el("dl", {},
+      fila("Versión", String(s.version ?? "–")),
+      fila("Tipo", s.tipo === "ficha" ? "ficha: el cuerpo se lee de su repo de origen" : "copia: el texto entero vive en el catálogo"),
+      fila("Origen", s.origen),
+      fila("Temas", s.temas.length ? s.temas.join(", ") : "–"),
+      fila("Roles", s.roles.length ? s.roles.join(", ") : "todos"),
+      s.fuente ? fila("Fuente", s.fuente) : null,
+      s.por_defecto ? fila("Por defecto", "sí, en " + s.por_defecto) : null,
+      url ? fila("Enlace", el("a", { href: url, target: "_blank", rel: "noopener", text: url.replace(/^https:\/\//, "") })) : null),
+    el("div", {}, el("div", { class: "sub", style: "margin-bottom:6px", text: "Instalar y cargar" }), el("pre", { text: cmd })),
+    el("button", { class: "copiar", type: "button", text: "Copiar comandos", onclick: (e) => {
+      navigator.clipboard?.writeText(cmd).then(() => { e.target.textContent = "Copiado"; setTimeout(() => (e.target.textContent = "Copiar comandos"), 1500); });
+    } }));
+  if (!$("#dlg").open) $("#dlg").showModal();
+  if (empuja) history.replaceState(null, "", "#skill/" + encodeURIComponent(s.name));
+}
+$("#dlg").addEventListener("close", () => { if (location.hash.startsWith("#skill/")) history.replaceState(null, "", "#explorar"); });
+$("#dlg").addEventListener("click", (e) => { if (e.target === $("#dlg")) $("#dlg").close(); });
+
+/* ---------- barras (un solo color: la magnitud) ---------- */
+function barras(id, filas, alPulsar, vacio = "Sin datos en este periodo.") {
+  const c = $(id); c.replaceChildren();
+  if (!filas.length) { c.append(el("p", { class: "nota", text: vacio })); return; }
+  const max = Math.max(...filas.map((f) => f[1]));
+  for (const [nombre, n] of filas) {
+    c.append(alPulsar ? el("button", { type: "button", class: "nom", title: nombre, text: nombre, onclick: () => alPulsar(nombre) })
+                      : el("span", { class: "nom", title: nombre, text: nombre }),
+      el("div", { class: "pista" }, el("div", { class: "barra", style: `width:calc(${(100 * n) / max}% - 48px)` }), el("span", { class: "val", text: fmt(n) })));
+  }
+}
+
+function categorias() {
+  const k = $("#kpis-cat"); k.replaceChildren();
+  const tile = (v, t) => el("div", { class: "kpi glass" }, el("div", { class: "v", text: fmt(v) }), el("div", { class: "k", text: t }));
+  const n = (p, v) => CAT.skills.filter((s) => s[p] === v).length;
+  k.append(tile(CAT.skills.length, "skills"), tile(n("estado", "verificada"), "verificadas"), tile(n("estado", "candidata"), "candidatas"),
+    tile(n("tipo", "copia"), "copias"), tile(n("tipo", "ficha"), "fichas"), tile(cuenta("temas").length, "temas"));
+  const filtra = (prop) => (v) => { limpia(); F[prop] = v; $("#f-" + prop).value = v; pinta(); abreTab("explorar"); };
+  barras("#b-temas", cuenta("temas"), filtra("tema"), "Ninguna skill clasificada por tema.");
+  barras("#b-roles", cuenta("roles"), filtra("rol"), "Ninguna skill se limita a un rol: todas valen para todos.");
+  barras("#b-fuentes", cuenta("fuente"), filtra("fuente"), "Todas son copias: ninguna ficha.");
+}
+
+function novedades() {
+  const c = $("#novedades"); c.replaceChildren();
+  const nv = CAT.novedades;
+  if (!nv) { c.append(el("h2", { text: "Novedades" }), el("p", { class: "nota", text: "Este catálogo no trae un tag anterior con el que comparar." })); return; }
+  c.append(el("h2", {}, `Novedades de ${CAT.tag || "este tag"}`, el("small", { text: `frente a ${nv.desde || "el anterior"}` })));
+  const bloque = (titulo, nombres, extra) => el("div", { style: "margin-top:12px" },
+    el("div", { class: "sub", style: "margin-bottom:6px", text: `${titulo} (${nombres.length})` }),
+    nombres.length ? el("div", { class: "chips" }, nombres.map((x) => el("button", { type: "button", class: "chip", onclick: () => abreFicha(x.name || x) },
+      x.name || x, extra ? el("span", { class: "n", text: extra(x) }) : null))) : el("p", { class: "nota", text: "Ninguna." }));
+  c.append(bloque("Nuevas", nv.nuevas), bloque("Actualizadas", nv.actualizadas, (x) => `v${x.de} → v${x.a}`),
+    el("div", { style: "margin-top:12px" }, el("div", { class: "sub", text: `Retiradas (${nv.retiradas.length})` }),
+      el("p", { class: "nota", text: nv.retiradas.join(", ") || "Ninguna." })));
+}
+
+/* ---------- uso privado ---------- */
+const TOOLS = [["skill_search", "--s1"], ["skill_load", "--s2"], ["skill_propose", "--s3"], ["skill_buscar", "--s4"]];
+let usoPedido = 0, ultimoDia = null, porTool = {};
+const dia = (d) => d.toISOString().slice(0, 10);
+function periodo(dias) {
+  const hoy = new Date(); const d = new Date(hoy); d.setUTCDate(hoy.getUTCDate() - (dias - 1));
+  $("#u-desde").value = dia(d); $("#u-hasta").value = dia(hoy);
+  document.querySelectorAll("#periodo button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.dias === dias)));
+}
+document.querySelectorAll("#periodo button").forEach((b) => b.addEventListener("click", () => { periodo(+b.dataset.dias); cargaUso(); }));
+["#u-desde", "#u-hasta", "#u-user", "#u-tool"].forEach((s) => $(s).addEventListener("change", () => {
+  if (s.startsWith("#u-d") || s === "#u-hasta") document.querySelectorAll("#periodo button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+  cargaUso();
+}));
+$("#u-skill").addEventListener("change", cargaUso);
+
+function filtrosUso() {
+  const p = new URLSearchParams({ desde: $("#u-desde").value, hasta: $("#u-hasta").value });
+  for (const [k, s] of [["user", "#u-user"], ["tool", "#u-tool"], ["skill", "#u-skill"]]) if ($(s).value.trim()) p.set(k, $(s).value.trim());
+  return p.toString();
+}
+
+const tip = $("#tip");
+function muestraTip(e, ...lineas) {
+  tip.replaceChildren(...lineas); tip.style.display = "block";
+  const r = e.target.getBoundingClientRect ? e.target.getBoundingClientRect() : null;
+  const x = e.clientX ?? (r ? r.left + r.width / 2 : 0), y = e.clientY ?? (r ? r.top : 0);
+  tip.style.left = Math.min(x + 12, innerWidth - tip.offsetWidth - 8) + "px";
+  tip.style.top = Math.max(8, y - tip.offsetHeight - 12) + "px";
+}
+const ocultaTip = () => { tip.style.display = "none"; };
+
+function columnas(dias) {
+  const c = $("#c-dia"); c.replaceChildren();
+  $("#leyenda-dia").replaceChildren(...TOOLS.map(([t, v]) => el("span", {}, el("i", { style: `background:var(${v})` }), `${t} · ${fmt(porTool[t] || 0)}`)));
+  if (!dias.length) { c.append(el("p", { class: "nota", text: "Sin llamadas en este periodo." })); return; }
+  const NS = "http://www.w3.org/2000/svg";
+  const s = (tag, a) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); return n; };
+  const W = Math.max(c.clientWidth || 600, 300), H = 240, L = 40, B = 22, T = 8;
+  const tot = dias.map((d) => TOOLS.reduce((a, [t]) => a + (d[t] || 0), 0));
+  const max = Math.max(1, ...tot);
+  const paso = Math.pow(10, Math.floor(Math.log10(max))); const tope = Math.ceil(max / paso) * paso;
+  const svg = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Llamadas por día, apiladas por tool" });
+  const y = (v) => H - B - ((H - B - T) * v) / tope;
+  for (let i = 0; i <= 4; i++) {
+    const v = (tope * i) / 4;
+    svg.append(s("line", { x1: L, x2: W, y1: y(v), y2: y(v), stroke: i ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }));
+    const t = s("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }); t.textContent = fmt(Math.round(v)); svg.append(t);
+  }
+  const banda = (W - L) / dias.length, ancho = Math.min(24, banda * 0.7);
+  const cada = Math.ceil(dias.length / Math.max(1, Math.floor((W - L) / 56)));
+  dias.forEach((d, i) => {
+    const x = L + banda * i + (banda - ancho) / 2;
+    let base = 0;
+    TOOLS.forEach(([t, v], k) => {
+      const n = d[t] || 0; if (!n) return;
+      const y0 = y(base), y1 = y(base + n); base += n;
+      const arriba = TOOLS.slice(k + 1).every(([u]) => !(d[u] || 0));
+      const alto = Math.max(1, y0 - y1 - (base > n ? 2 : 0));
+      // el segmento de arriba lleva el extremo redondeado (4px); la base, recta
+      const rr = arriba ? Math.min(4, alto, ancho / 2) : 0;
+      const r = s("path", { class: "seg", fill: `var(${v})`, tabindex: 0, d: `M${x},${y1 + alto}V${y1 + rr}q0,-${rr} ${rr},-${rr}h${ancho - 2 * rr}q${rr},0 ${rr},${rr}V${y1 + alto}Z` });
+      const mostrar = (e) => muestraTip(e, el("b", { text: fmt(n) }), el("div", { text: `${t} · ${d.dia}` }));
+      r.addEventListener("pointermove", mostrar); r.addEventListener("focus", mostrar);
+      r.addEventListener("pointerleave", ocultaTip); r.addEventListener("blur", ocultaTip);
+      svg.append(r);
+    });
+    if (i % cada === 0) {
+      const t = s("text", { x: x + ancho / 2, y: H - 6, "text-anchor": "middle" }); t.textContent = d.dia.slice(5); svg.append(t);
+    }
+  });
+  c.append(svg);
+}
+
+function tabla(id, cab, filas, vacio = "Sin datos en este periodo.") {
+  const c = $(id); c.replaceChildren();
+  if (!filas.length) { c.append(el("p", { class: "nota", text: vacio })); return; }
+  c.append(el("table", {}, el("thead", {}, el("tr", {}, cab.map(([t, cl]) => el("th", { class: cl, text: t })))),
+    el("tbody", {}, filas.map((f) => el("tr", {}, f.map((v, i) => el("td", { class: cab[i][1] }, v)))))));
+}
+
+async function cargaUso() {
+  const yo = ++usoPedido;
+  $("#uso-cuerpo").classList.add("cargando"); $("#t-logs").classList.add("cargando");
+  try {
+    const q = filtrosUso();
+    const [u, lg] = await Promise.all([fetch("api/uso?" + q).then(respuesta), fetch("api/logs?" + q).then(respuesta)]);
+    if (yo !== usoPedido) return;
+    $("#uso-error").hidden = true;
+    pintaUso(u); pintaLogs(lg.eventos || []);
+  } catch (e) {
+    if (yo !== usoPedido) return;
+    $("#uso-error").hidden = false; $("#uso-error").textContent = "No se pudo leer el uso: " + e.message;
+  } finally {
+    if (yo === usoPedido) { $("#uso-cuerpo").classList.remove("cargando"); $("#t-logs").classList.remove("cargando"); }
+  }
+}
+async function respuesta(r) {
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
+  return j;
+}
+
+function pintaUso(u) {
+  const k = $("#kpis-uso"); k.replaceChildren();
+  const tile = (v, t) => el("div", { class: "kpi glass" }, el("div", { class: "v", text: v }), el("div", { class: "k", text: t }));
+  const errores = u.errores.reduce((a, e) => a + e.n, 0);
+  k.append(tile(fmt(u.total), "llamadas"), tile(fmt(u.usuarios), "usuarios"), tile(fmt(u.sesiones), "sesiones"), tile(fmt(errores), "errores"));
+  porTool = u.por_tool; ultimoDia = u.por_dia; columnas(ultimoDia);
+  tabla("#t-dia", [["Día", "mono"], ...TOOLS.map(([t]) => [t, "num"])], u.por_dia.map((d) => [d.dia, ...TOOLS.map(([t]) => fmt(d[t] || 0))]));
+  const sel = $("#u-user"), actual = sel.value, vistos = new Set([...sel.options].map((o) => o.value));
+  for (const [n] of u.por_user) if (n && !vistos.has(n)) sel.append(el("option", { value: n, text: n }));
+  sel.value = actual;
+  barras("#b-cargadas", u.cargadas.slice(0, 20), (n) => { $("#u-skill").value = n; cargaUso(); });
+  barras("#b-users", u.por_user.map(([n, c]) => [n || "(sin usuario)", c]));
+  tabla("#t-busquedas", [["Consulta"], ["Veces", "num"]], u.busquedas.map(([q, n]) => [q, fmt(n)]));
+  tabla("#t-latencias", [["Tool", "mono"], ["p50", "num"], ["p95", "num"]],
+    Object.entries(u.latencias).map(([t, l]) => [t, fmt(Math.round(l.p50)), fmt(Math.round(l.p95))]));
+  tabla("#t-errores", [["Tool", "mono"], ["Error", "mono"], ["Veces", "num"]], u.errores.map((e) => [e.tool, e.error, fmt(e.n)]), "Sin errores en este periodo.");
+  const usadas = new Set(u.cargadas.map(([n]) => n));
+  const nunca = CAT.skills.filter((s) => s.estado !== "retirada" && !usadas.has(s.name)).map((s) => s.name);
+  $("#n-nunca").textContent = `${fmt(nunca.length)} de ${fmt(CAT.skills.length)} en el periodo`;
+  $("#nunca").replaceChildren(...nunca.map((n) => el("button", { type: "button", class: "chip", text: n, onclick: () => abreFicha(n) })));
+}
+
+function pintaLogs(ev) {
+  tabla("#t-logs", [["Hora (UTC)", "mono"], ["Usuario"], ["Tool", "mono"], ["Skill / consulta"], ["Res.", "num"], ["ms", "num"], ["Estado"], ["Sesión", "mono"]],
+    ev.map((e) => [e.ts ? e.ts.slice(5, 19).replace("T", " ") : "", e.user || "–", e.tool, e.skill || e.query || "",
+      fmt(e.results), fmt(e.duration_ms), el("span", { class: e.ok ? "ok" : "ko", text: e.ok ? "ok" : (e.error || "error") }),
+      (e.session || "–").slice(0, 8)]), "Sin llamadas con estos filtros.");
+}
+
+/* ---------- arranque ---------- */
+async function arranca() {
+  try {
+    CAT = await fetch("catalog.json").then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  } catch (e) {
+    $("#cabecera").textContent = "No se pudo cargar catalog.json (" + e.message + ")"; return;
+  }
+  $("#cabecera").textContent = `${fmt(CAT.total)} skills` + (CAT.tag ? ` · ${CAT.tag}` : "");
+  chips("#c-estado", "estado", F.estado); chips("#c-origen", "origen", F.origen); chips("#c-tipo", "tipo", F.tipo);
+  opciones("#f-tema", "temas", "Todos los temas"); opciones("#f-rol", "roles", "Todos los roles"); opciones("#f-fuente", "fuente", "Todas las fuentes");
+  $("#dl-skills").replaceChildren(...CAT.skills.map((s) => el("option", { value: s.name })));
+  pinta(); categorias(); novedades();
+  periodo(7);
+  // Las pestañas privadas solo existen donde hay API de uso (el panel con login); en la web pública no responde.
+  try {
+    const r = await fetch("api/uso?" + filtrosUso());
+    if (r.ok && (r.headers.get("content-type") || "").includes("json")) document.querySelectorAll(".privada").forEach((b) => (b.hidden = false));
+  } catch (_) {}
+  sigueHash();
+  addEventListener("hashchange", sigueHash);
+}
+function sigueHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("skill/")) { abreTab("explorar", false); abreFicha(h.slice(6), false); } else abreTab(h || "explorar", false);
+}
+addEventListener("resize", () => { if (!$("#tab-uso").hidden && ultimoDia) columnas(ultimoDia); });
+arranca();
+</script>
+</body>
+</html>

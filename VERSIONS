@@ -1,0 +1,21 @@
+# Upstream pins of skills-catalog-cloud. Shell-sourceable KEY=value: the Dockerfile reads this file.
+# New catalog release = change the CATALOG_* lines below, commit, push a new vX.Y.Z tag (the workflow publishes it).
+
+# Public skills catalog, baked into /opt/catalogo (the build fails if the tag does not resolve to this commit).
+CATALOG_REPO=pocharlies-org/skills-catalog
+CATALOG_TAG=v2026.11.27.2
+CATALOG_COMMIT=d3316ce2d10f5a8f5a9439bfddc41a57b02cae29
+CATALOG_SKILLS=136
+
+# MCP server (app/skills_mcp/) and panel (app/tools/panel.py, app/tools/genera_publico.py, app/tools/humo_stdio.py,
+# app/publico/plantilla/docs/index.html), vendored from the catalog's private source repository (pocharlies-org), main.
+# Byte-identical except app/tools/genera_publico.py (FUERA list emptied, two comments reworded; see README).
+APP_COMMIT=032ca76f69cf2bca3a32128893908c0e61553cf0
+
+# mcp-stdio-pool-bridge, vendored in bridge/ (byte-identical to the 0.1.9 release image).
+BRIDGE_VERSION=0.1.9
+BRIDGE_SHA256=2f828d65058f5f4314dc14986ae743ec427839ef6dc8a0abb2130edea812d80e
+
+# Base images (pinned by digest in the Dockerfile ARGs PYTHON_IMAGE and NODE_IMAGE).
+PYTHON_VERSION=3.12.16
+NODE_VERSION=22.23.5

@@ -1,0 +1,56 @@
+skills-catalog-cloud
+Copyright 2026 pocharlies-org
+
+This product is distributed under the Apache License 2.0 (LICENSE). The image built from this repository bundles:
+
+1. The public skills catalog: pocharlies-org/skills-catalog at tag v2026.11.27.2 (commit d3316ce2d10f), copied
+   unchanged into /opt/catalogo. Apache-2.0, Copyright 2026 pocharlies-org. It copies or references third-party
+   skills, each under its own license; its NOTICE is reproduced below and ships as /opt/catalogo/NOTICE.
+
+2. The `skills` MCP server (app/skills_mcp/) and the catalog panel (app/tools/panel.py, app/tools/genera_publico.py,
+   app/tools/humo_stdio.py and the explorer page app/publico/plantilla/docs/index.html), from the catalog's source
+   repository at commit 032ca76f69cf. Apache-2.0, Copyright 2026 pocharlies-org. app/tools/genera_publico.py is
+   modified (its exclusion list is empty in this distribution; see README.md).
+
+3. mcp-stdio-pool-bridge 0.1.9 (bridge/). Apache-2.0, Copyright 2026 pocharlies-org. Its npm dependencies
+   (@modelcontextprotocol/sdk, express, cors and their transitive dependencies, as locked in bridge/package-lock.json
+   and installed from registry.npmjs.org) are under the MIT, ISC, BSD-2-Clause and BSD-3-Clause licenses; each
+   package ships its license file under /opt/bridge/node_modules/.
+
+4. Python packages installed from PyPI into /opt/venv (mcp, httpx, pyyaml and their dependencies, from
+   app/skills_mcp/requirements.txt), each under its own license as recorded in its dist-info metadata.
+
+5. Base images: python:3.12-slim-bookworm (Python under the PSF License 2.0; Debian packages under their own licenses,
+   see /usr/share/doc/*/copyright) and the node binary of node:22-bookworm-slim (Node.js, MIT, with the third-party
+   notices of the Node.js project).
+
+------------------------------------------------------------------------------------------------------------------
+NOTICE of pocharlies-org/skills-catalog v2026.11.27.2:
+
+skills-catalog
+Copyright 2026 pocharlies-org
+
+Este producto se distribuye bajo la licencia Apache-2.0 (LICENSE). Incluye skills de terceros, copiadas o
+referenciadas (las fichas solo enlazan su repo de origen y no copian su contenido). Cada una conserva su licencia:
+
+Copias incluidas en plugins/catalogo/skills/:
+
+- design-taste-frontend-v1, full-output-enforcement, gpt-taste, high-end-visual-design, image-to-code,
+  imagegen-frontend-mobile, imagegen-frontend-web, industrial-brutalist-ui, minimalist-ui, stitch-design-taste
+  De https://github.com/Leonxlnx/taste-skill — MIT License, Copyright (c) Leonxlnx.
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+  documentation files, to deal in the Software without restriction, subject to the inclusion of the copyright
+  notice and this permission notice in all copies or substantial portions of the Software. THE SOFTWARE IS
+  PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+- faceless-explainer, general-video, hyperframes-audio, hyperframes-core, hyperframes-keyframes, hyperframes-studio,
+  motion-graphics, pr-to-video, product-launch-video
+  De https://github.com/heygen-com/hyperframes — Apache License 2.0, Copyright HeyGen.
+  Modificadas: frontmatter adaptado al formato del catálogo.
+
+Fichas (solo el enlace al origen; el contenido se lee de su repo al cargarlas):
+
+- arjun988/blender-skills (MIT) · GoogleChrome/modern-web-guidance (Apache-2.0) · Leonxlnx/taste-skill (MIT) ·
+  heygen-com/hyperframes (Apache-2.0) · anthropics/skills, frontend-design (Apache-2.0) · tt-a1i/archify (Apache-2.0) ·
+  latent-spaces/brag (MIT) · mattpocock/skills (MIT) · skinnye/3d-web-pack (MIT) · cloudflare/security-audit-skill (MIT) ·
+  twostraws/SwiftUI-Agent-Skill (MIT) · pocharlies-org/hermes-agent (MIT)
