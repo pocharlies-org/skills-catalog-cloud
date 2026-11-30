@@ -62,7 +62,7 @@ jobs:
         run: |
           set -eu
           . ./VERSIONS
-          docker run -d --name panel -p 8080:8080 skills-catalog-cloud:smoke run-panel.sh
+          docker run -d --name panel --read-only --tmpfs /tmp -p 8080:8080 skills-catalog-cloud:smoke run-panel.sh
           docker run -d --name mcp --read-only --tmpfs /tmp -p 3018:3018 skills-catalog-cloud:smoke run-mcp.sh
           sleep 8
           python3 -I tests/smoke.py panel http://127.0.0.1:8080 "${CATALOG_SKILLS}"

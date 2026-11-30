@@ -9,13 +9,19 @@ CATALOG_SKILLS=136
 
 # MCP server (app/skills_mcp/) and panel (app/tools/panel.py, app/tools/genera_publico.py, app/tools/humo_stdio.py,
 # app/publico/plantilla/docs/index.html), vendored from the catalog's private source repository (pocharlies-org), main.
-# Byte-identical except app/tools/genera_publico.py (FUERA list emptied, two comments reworded; see README).
+# Byte-identical except app/tools/genera_publico.py (FUERA list emptied, two comments reworded; see README) and, since
+# v0.3.0, app/tools/panel.py + app/publico/plantilla/docs/index.html (English UI, env vars CATALOG_JSON and
+# LOKI_RETENTION_DAYS): integrations/k8s-skills-catalog-pocharlies/ carries those changes as patches for the source.
 APP_COMMIT=032ca76f69cf2bca3a32128893908c0e61553cf0
 
-# mcp-stdio-pool-bridge, vendored in bridge/ (byte-identical to the 0.1.9 release image).
+# mcp-stdio-pool-bridge, vendored in bridge/: pool-bridge.mjs and package.json byte-identical to the 0.1.9 release
+# image (BRIDGE_SHA256 is pool-bridge.mjs). Since v0.3.0, package-lock.json is refreshed within the same version ranges
+# for security fixes: @modelcontextprotocol/sdk 1.32.2, express 4.22.3 with body-parser 1.20.9, proxy-addr 2.0.8.
 BRIDGE_VERSION=0.1.9
 BRIDGE_SHA256=2f828d65058f5f4314dc14986ae743ec427839ef6dc8a0abb2130edea812d80e
+BRIDGE_LOCK_SHA256=cd3b5b4c31c2ce26774bad2ac6cfa403cd03e890f4f1860b3ac9a10328806cb5
 
-# Base images (pinned by digest in the Dockerfile ARGs PYTHON_IMAGE and NODE_IMAGE).
+# Base images (pinned by digest in the Dockerfile ARGs PYTHON_IMAGE and NODE_IMAGE). Since v0.3.0 the final stage also
+# applies the Debian security updates available at build time (apt-get upgrade).
 PYTHON_VERSION=3.12.16
 NODE_VERSION=22.23.5

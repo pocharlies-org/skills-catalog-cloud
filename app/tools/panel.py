@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
-"""panel — el explorador del catálogo con el uso del MCP alojado, para la casa (SC-6842).
+"""panel: the catalog explorer plus the usage of the hosted MCP, for the home installation (SC-6842).
 
-    /opt/venv/bin/python /app/tools/panel.py        (Deployment skills-panel; PORT, 8080 por defecto)
+    /opt/venv/bin/python /app/tools/panel.py        (Deployment skills-panel; PORT, 8080 by default)
 
-`/` es la misma página que el explorador público (`publico/plantilla/docs/index.html`); aquí además responde
-`api/uso`, así que enseña las pestañas Uso y Logs. `/catalog.json` es el catálogo ENTERO de la rama principal (tarball
-de GitHub, cada TTL; lo que no valida no entra, como en el MCP), con sus novedades frente a main de hace NOVEDADES_DIAS
-días (SC-6852: el DGX dashboard las enseña en su pestaña Novedades). `/api/uso` y `/api/logs` preguntan a Loki (LOKI_URL)
-por las líneas `skills.tools_call` que escribe el MCP (skills_mcp/server.py, `_uso`): Loki nunca llega al navegador.
+`/` is the same page as the public explorer (`publico/plantilla/docs/index.html`); here it also answers `api/uso`, so
+it shows the Usage and Logs tabs. `/catalog.json` is the WHOLE catalog of the main branch (GitHub tarball, every TTL;
+whatever does not validate stays out, as in the MCP), with what is new compared with main NOVEDADES_DIAS days ago
+(SC-6852: the DGX dashboard shows it in its What's new tab). `/api/uso` and `/api/logs` ask Loki (LOKI_URL) for the
+`skills.tools_call` lines the MCP writes (skills_mcp/server.py, `_uso`): Loki never reaches the browser.
 
-Filtros: desde/hasta (AAAA-MM-DD, UTC; como mucho RETENCION días atrás), user, skill y tool, validados antes de entrar en
-LogQL. El login no es de aquí: lo pone la IngressRoute (sso-chain, Keycloak) o, para el DGX dashboard, su backend (JWT
-verificado; SC-6852), y la NetworkPolicy solo deja entrar a Traefik y a ese backend.
+Filters: from/to (`desde`/`hasta`, YYYY-MM-DD, UTC; at most RETENTION_DAYS back), user, skill and tool, validated before
+they enter LogQL. The login is not handled here: the IngressRoute (sso-chain, Keycloak) or, for the DGX dashboard, its
+backend (verified JWT; SC-6852) puts it in front, and the NetworkPolicy only lets in Traefik and that backend.
 
-Otra instalación (CloudBlue, SC-6983) usa la misma imagen con otro entorno: CATALOGO_JSON sirve un catalog.json ya
-generado (el del repo público) en vez del main privado; LOKI_SELECTOR lee otras líneas con la forma del contrato (el
-access log de su gateway, ARCHITECTURE.md § Otra instalación) y LOKI_RETENCION_DIAS es la retención de su Loki.
+Another installation (CloudBlue, SC-6983) runs the same image with another environment: CATALOG_JSON serves an already
+generated catalog.json (the public repository's) instead of the private main; LOKI_SELECTOR reads other lines shaped
+like the contract (its gateway access log; ARCHITECTURE.md, CloudBlue section) and LOKI_RETENTION_DAYS is its Loki
+retention. The former names CATALOGO_JSON and LOKI_RETENCION_DIAS are still read, as deprecated aliases.
 """
 import datetime as dt
 import json
@@ -41,16 +42,17 @@ HTML = os.path.join(RAIZ, "publico", "plantilla", "docs", "index.html")
 # CONTRACT: skills.uso.tools_call.v1
 SELECTOR = os.environ.get(
     "LOKI_SELECTOR", '{namespace="skills-catalog", container="skills-mcp"} |= "skills.tools_call" | json | __error__=""')
-CATALOGO_JSON = os.environ.get("CATALOGO_JSON")
+CATALOG_JSON = os.environ.get("CATALOG_JSON") or os.environ.get("CATALOGO_JSON")  # CATALOGO_JSON: deprecated
 TOOLS = ("skill_search", "skill_load", "skill_propose", "skill_buscar")
 USUARIO = re.compile(r"^[\w.@+-]{1,64}$")
-RETENCION = int(os.environ.get("LOKI_RETENCION_DIAS", "14"))  # días: retention_period de Loki (en casa, 336 h)
+# days: Loki retention_period (336 h at home); LOKI_RETENCION_DIAS is the deprecated name
+RETENTION_DAYS = int(os.environ.get("LOKI_RETENTION_DAYS") or os.environ.get("LOKI_RETENCION_DIAS") or "14")
 LOGS_MAX = 300
 TTL = 300
 NOVEDADES_DIAS = 7
 HTTP = httpx.Client(timeout=30)
 _cat = {"t": None, "json": None}
-_antes = {}  # sha de main de hace NOVEDADES_DIAS días → {nombre: version}: cambia una vez al día
+_antes = {}  # sha of main NOVEDADES_DIAS days ago -> {name: version}: changes once a day
 
 
 def _versiones(textos):
@@ -58,7 +60,7 @@ def _versiones(textos):
 
 
 def novedades(gh, ahora):
-    """Qué cambió en main desde hace NOVEDADES_DIAS días (el último commit antes de esa medianoche UTC)."""
+    """What changed in main since NOVEDADES_DIAS days ago (the last commit before that UTC midnight)."""
     desde = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=NOVEDADES_DIAS)).date().isoformat()
     r = gh.http.get(gh._ruta("repos", gh.repo, "commits"), params={"sha": "main", "until": f"{desde}T00:00:00Z", "per_page": 1},
                     headers=gh._h(gh._token()))
@@ -71,13 +73,13 @@ def novedades(gh, ahora):
 
 
 def catalogo_json():
-    """El catálogo de la rama principal en la forma del explorador; si GitHub falla, el último bueno."""
-    if CATALOGO_JSON:  # otra instalación: solo el catálogo público, sin GitHub ni el main privado
+    """The main branch catalog in the explorer's shape; if GitHub fails, the last good one."""
+    if CATALOG_JSON:  # another installation: only the public catalog, no GitHub and no private main
         try:
-            with open(CATALOGO_JSON, "rb") as f:
+            with open(CATALOG_JSON, "rb") as f:
                 return f.read()
         except OSError as e:
-            print(f"panel: CATALOGO_JSON no se lee ({type(e).__name__})", file=sys.stderr)
+            print(f"panel: CATALOG_JSON is not readable ({type(e).__name__})", file=sys.stderr)
             return None
     if _cat["json"] is None or time.monotonic() - _cat["t"] >= TTL:
         try:
@@ -88,35 +90,35 @@ def catalogo_json():
             textos = {n: t for n, t in textos.items() if not validar_texto(t, n, None, triples)[0]}
             try:
                 nov = novedades(gh, textos)
-            except Exception as e:  # sin novedades el catálogo se sirve igual
-                print(f"panel: novedades no calculadas ({type(e).__name__})", file=sys.stderr)
+            except Exception as e:  # without what is new, the catalog is served anyway
+                print(f"panel: what is new not computed ({type(e).__name__})", file=sys.stderr)
                 nov = None
             _cat["json"] = json.dumps(genera_publico.catalogo_json(
                 textos, fuentes, tag=None, repo=gh.repo, ref="main", base="skills/", novedades=nov,
-                instalar=["# sesiones de casa: el MCP skills de la gateway ya lo trae"]), ensure_ascii=False).encode()
-        except Exception as e:  # solo el tipo: el texto de un error HTTP lleva la URL con su token
-            print(f"panel: catálogo no recargado ({type(e).__name__})", file=sys.stderr)
+                instalar=["# home sessions: the gateway skills MCP already has it"]), ensure_ascii=False).encode()
+        except Exception as e:  # the type only: the text of an HTTP error carries the URL with its token
+            print(f"panel: catalog not reloaded ({type(e).__name__})", file=sys.stderr)
         _cat["t"] = time.monotonic()
     return _cat["json"]
 
 
 def filtros(q):
-    """(inicio, fin, filtro LogQL) de los parámetros, validados; ValueError con el motivo si no."""
+    """(start, end, LogQL filter) from the parameters, validated; ValueError with the reason otherwise."""
     hoy = dt.datetime.now(dt.timezone.utc).date()
     try:
         hasta = min(dt.date.fromisoformat(q.get("hasta") or hoy.isoformat()), hoy)
         desde = max(dt.date.fromisoformat(q.get("desde") or (hasta - dt.timedelta(days=6)).isoformat()),
-                    hoy - dt.timedelta(days=RETENCION - 1))
+                    hoy - dt.timedelta(days=RETENTION_DAYS - 1))
     except ValueError:
-        raise ValueError("fecha inválida: AAAA-MM-DD") from None
+        raise ValueError("invalid date: YYYY-MM-DD") from None
     if desde > hasta:
-        raise ValueError("desde es posterior a hasta")
+        raise ValueError("the start date is after the end date")
     f = ""
-    # fullmatch: con `match`, `$` deja pasar un salto de línea final (security, SC-6842)
+    # fullmatch: with `match`, `$` lets a trailing newline through (security, SC-6842)
     for clave, valida in (("user", USUARIO.fullmatch), ("skill", NOMBRE_SKILL.fullmatch), ("tool", TOOLS.__contains__)):
         v = q.get(clave)
         if v and not valida(v):
-            raise ValueError(f"{clave} inválido")
+            raise ValueError(f"invalid {clave}")
         f += f' | {clave}="{v}"' if v else ""
     inicio = dt.datetime.combine(desde, dt.time(), dt.timezone.utc)
     return inicio, dt.datetime.combine(hasta + dt.timedelta(days=1), dt.time(), dt.timezone.utc), f
@@ -158,7 +160,7 @@ def uso(q):
         r = {k: v.result() for k, v in fut.items()}
         por_dia = {}
         for serie in dia.result():
-            for t, n in serie["values"]:  # el punto t cuenta (t-1d, t]: es el día anterior
+            for t, n in serie["values"]:  # point t counts (t-1d, t]: it is the previous day
                 d = (dt.datetime.fromtimestamp(t, dt.timezone.utc) - dt.timedelta(days=1)).date().isoformat()
                 por_dia.setdefault(d, {"dia": d})[serie["metric"].get("tool", "")] = int(float(n))
     enteros = lambda filas: [[a, int(n)] for a, n in filas]  # noqa: E731
@@ -190,6 +192,8 @@ def logs(q):
 
 
 class Panel(BaseHTTPRequestHandler):
+    # The error codes (catalogo_no_disponible, no_encontrado, loki_no_disponible) belong to the contract
+    # http.skills-panel.api.v1 that the DGX dashboard consumes: they stay as they are; the page shows them in English.
     def _responde(self, codigo, cuerpo, tipo="application/json"):
         self.send_response(codigo)
         self.send_header("Content-Type", f"{tipo}; charset=utf-8")
@@ -218,10 +222,10 @@ class Panel(BaseHTTPRequestHandler):
         except ValueError as e:
             return self._responde(400, json.dumps({"error": str(e)}, ensure_ascii=False).encode())
         except httpx.HTTPError as e:
-            print(f"panel: Loki no responde ({type(e).__name__})", file=sys.stderr)
+            print(f"panel: Loki is not answering ({type(e).__name__})", file=sys.stderr)
             return self._responde(502, b'{"error":"loki_no_disponible"}')
 
-    def log_message(self, fmt, *args):  # una línea por petición, sin la query (lleva filtros de usuario)
+    def log_message(self, fmt, *args):  # one line per request, without the query (it carries user filters)
         print(f"panel: {self.command} {urlparse(self.path).path} {args[1] if len(args) > 1 else ''}", file=sys.stderr)
 
 

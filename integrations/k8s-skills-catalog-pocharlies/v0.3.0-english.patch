@@ -1,0 +1,692 @@
+diff --git a/publico/plantilla/docs/index.html b/publico/plantilla/docs/index.html
+index 167b3c9..f83a389 100644
+--- a/publico/plantilla/docs/index.html
++++ b/publico/plantilla/docs/index.html
+@@ -1,13 +1,13 @@
+ <!doctype html>
+-<html lang="es">
++<html lang="en">
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<title>Catálogo de skills</title>
+-<meta name="description" content="Explora el catálogo de skills para Claude Code: búsqueda, filtros, categorías y novedades entre versiones.">
++<title>Skills catalog</title>
++<meta name="description" content="Explore the skills catalog for Claude Code: search, filters, categories and what is new between versions.">
+ <style>
+ :root {
+-  /* un valor por token para cada modo: el sistema decide con color-scheme; el botón lo fija con data-theme */
++  /* one value per token for each mode: the system picks with color-scheme; the button pins it with data-theme */
+   color-scheme: light dark;
+   --plane: light-dark(#eef1f7, #0c0e13);
+   --blob-1: light-dark(#a9c8ff, #1d3f78);
+@@ -67,7 +67,7 @@ nav.tabs button {
+   border-radius: 10px; cursor: pointer; white-space: nowrap; font-weight: 550;
+ }
+ nav.tabs button[aria-selected="true"] { background: var(--glass-strong); color: var(--ink); border-color: var(--hairline); }
+-nav.tabs button.privada::after { content: "privado"; margin-left: 6px; font-size: 11px; font-weight: 500; color: var(--ink-3); }
++nav.tabs button.privada::after { content: "private"; margin-left: 6px; font-size: 11px; font-weight: 500; color: var(--ink-3); }
+ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, .card:focus-visible {
+   outline: 2px solid var(--accent); outline-offset: 2px;
+ }
+@@ -177,22 +177,22 @@ footer { margin-top: 28px; color: var(--ink-3); font-size: 12.5px; text-align: c
+ <div class="wrap">
+   <header class="top glass">
+     <div>
+-      <h1>Catálogo de skills</h1>
+-      <div class="sub" id="cabecera">Cargando…</div>
++      <h1>Skills catalog</h1>
++      <div class="sub" id="cabecera">Loading…</div>
+     </div>
+     <div class="spacer"></div>
+-    <div class="seg" role="group" aria-label="Tema">
+-      <button type="button" data-tema="light" aria-pressed="false">Claro</button>
++    <div class="seg" role="group" aria-label="Theme">
++      <button type="button" data-tema="light" aria-pressed="false">Light</button>
+       <button type="button" data-tema="auto" aria-pressed="true">Auto</button>
+-      <button type="button" data-tema="dark" aria-pressed="false">Oscuro</button>
++      <button type="button" data-tema="dark" aria-pressed="false">Dark</button>
+     </div>
+   </header>
+ 
+-  <nav class="tabs" role="tablist" aria-label="Secciones">
+-    <button role="tab" data-tab="explorar" aria-selected="true">Explorar</button>
+-    <button role="tab" data-tab="categorias" aria-selected="false">Categorías</button>
+-    <button role="tab" data-tab="novedades" aria-selected="false">Novedades</button>
+-    <button role="tab" data-tab="uso" aria-selected="false" class="privada" hidden>Uso</button>
++  <nav class="tabs" role="tablist" aria-label="Sections">
++    <button role="tab" data-tab="explorar" aria-selected="true">Explore</button>
++    <button role="tab" data-tab="categorias" aria-selected="false">Categories</button>
++    <button role="tab" data-tab="novedades" aria-selected="false">What's new</button>
++    <button role="tab" data-tab="uso" aria-selected="false" class="privada" hidden>Usage</button>
+     <button role="tab" data-tab="logs" aria-selected="false" class="privada" hidden>Logs</button>
+   </nav>
+ 
+@@ -200,26 +200,26 @@ footer { margin-top: 28px; color: var(--ink-3); font-size: 12.5px; text-align: c
+     <section id="tab-explorar" role="tabpanel">
+       <div class="panel glass">
+         <div class="filtros">
+-          <input id="q" class="buscar" type="search" placeholder="Buscar por nombre, descripción, tema o rol…" aria-label="Buscar skills" autocomplete="off">
+-          <select id="f-tema" aria-label="Tema"><option value="">Todos los temas</option></select>
+-          <select id="f-rol" aria-label="Rol"><option value="">Todos los roles</option></select>
+-          <select id="f-fuente" aria-label="Fuente"><option value="">Todas las fuentes</option></select>
++          <input id="q" class="buscar" type="search" placeholder="Search by name, description, topic or role…" aria-label="Search skills" autocomplete="off">
++          <select id="f-tema" aria-label="Topic"><option value="">All topics</option></select>
++          <select id="f-rol" aria-label="Role"><option value="">All roles</option></select>
++          <select id="f-fuente" aria-label="Source"><option value="">All sources</option></select>
+         </div>
+-        <div class="fila"><span class="et">Estado</span><div class="chips" id="c-estado"></div></div>
+-        <div class="fila"><span class="et">Origen</span><div class="chips" id="c-origen"></div></div>
+-        <div class="fila"><span class="et">Tipo</span><div class="chips" id="c-tipo"></div></div>
++        <div class="fila"><span class="et">Status</span><div class="chips" id="c-estado"></div></div>
++        <div class="fila"><span class="et">Origin</span><div class="chips" id="c-origen"></div></div>
++        <div class="fila"><span class="et">Type</span><div class="chips" id="c-tipo"></div></div>
+       </div>
+-      <div class="resumen"><span id="n-res" aria-live="polite"></span><button class="linkbtn" id="limpiar" type="button">Quitar filtros</button></div>
++      <div class="resumen"><span id="n-res" aria-live="polite"></span><button class="linkbtn" id="limpiar" type="button">Clear filters</button></div>
+       <div class="grid" id="lista"></div>
+     </section>
+ 
+     <section id="tab-categorias" role="tabpanel" hidden>
+       <div class="kpis" id="kpis-cat"></div>
+       <div class="dos">
+-        <div class="panel glass"><h2>Temas <small>skills por tema · pulsa para filtrar</small></h2><div class="barras" id="b-temas"></div></div>
+-        <div class="panel glass"><h2>Roles <small>skills por rol · sin rol = todos</small></h2><div class="barras" id="b-roles"></div></div>
++        <div class="panel glass"><h2>Topics <small>skills per topic · click to filter</small></h2><div class="barras" id="b-temas"></div></div>
++        <div class="panel glass"><h2>Roles <small>skills per role · no role = everyone</small></h2><div class="barras" id="b-roles"></div></div>
+       </div>
+-      <div class="panel glass" style="margin-top:16px"><h2>Fuentes <small>repos de origen de las fichas</small></h2><div class="barras" id="b-fuentes"></div></div>
++      <div class="panel glass" style="margin-top:16px"><h2>Sources <small>origin repositories of the reference skills</small></h2><div class="barras" id="b-fuentes"></div></div>
+     </section>
+ 
+     <section id="tab-novedades" role="tabpanel" hidden>
+@@ -229,21 +229,21 @@ footer { margin-top: 28px; color: var(--ink-3); font-size: 12.5px; text-align: c
+     <div id="filtros-privados" hidden>
+       <div class="panel glass">
+         <div class="filtros">
+-          <div class="seg" role="group" aria-label="Periodo" id="periodo">
+-            <button type="button" data-dias="1" aria-pressed="false">Hoy</button>
+-            <button type="button" data-dias="7" aria-pressed="true">7 días</button>
+-            <button type="button" data-dias="14" aria-pressed="false">14 días</button>
++          <div class="seg" role="group" aria-label="Period" id="periodo">
++            <button type="button" data-dias="1" aria-pressed="false">Today</button>
++            <button type="button" data-dias="7" aria-pressed="true">7 days</button>
++            <button type="button" data-dias="14" aria-pressed="false">14 days</button>
+           </div>
+-          <label class="sub">Desde <input type="date" id="u-desde"></label>
+-          <label class="sub">Hasta <input type="date" id="u-hasta"></label>
+-          <select id="u-user" aria-label="Usuario"><option value="">Todos los usuarios</option></select>
++          <label class="sub">From <input type="date" id="u-desde"></label>
++          <label class="sub">To <input type="date" id="u-hasta"></label>
++          <select id="u-user" aria-label="User"><option value="">All users</option></select>
+           <select id="u-tool" aria-label="Tool">
+-            <option value="">Todas las tools</option><option>skill_search</option><option>skill_load</option><option>skill_propose</option><option>skill_buscar</option>
++            <option value="">All tools</option><option>skill_search</option><option>skill_load</option><option>skill_propose</option><option>skill_buscar</option>
+           </select>
+           <input id="u-skill" class="campo" placeholder="skill" aria-label="Skill" list="dl-skills" size="16">
+           <datalist id="dl-skills"></datalist>
+         </div>
+-        <p class="nota" style="margin-top:10px">El uso solo cuenta las llamadas al MCP alojado. Las instalaciones locales por stdio no envían datos de uso.</p>
++        <p class="nota" style="margin-top:10px">Usage only counts calls to the hosted MCP. Local stdio installations send no usage data.</p>
+       </div>
+       <div id="uso-error" class="aviso" hidden style="margin-top:16px"></div>
+     </div>
+@@ -252,33 +252,33 @@ footer { margin-top: 28px; color: var(--ink-3); font-size: 12.5px; text-align: c
+       <div id="uso-cuerpo">
+         <div class="kpis" id="kpis-uso" style="margin-top:16px"></div>
+         <div class="panel glass" style="margin-top:16px">
+-          <h2>Llamadas por día y tool</h2>
++          <h2>Calls per day and tool</h2>
+           <div class="leyenda" id="leyenda-dia"></div>
+           <div id="c-dia"></div>
+-          <details style="margin-top:8px"><summary class="sub">Ver como tabla</summary><div class="tabla" id="t-dia"></div></details>
++          <details style="margin-top:8px"><summary class="sub">Show as table</summary><div class="tabla" id="t-dia"></div></details>
+         </div>
+         <div class="dos">
+-          <div class="panel glass"><h2>Skills cargadas <small>skill_load</small></h2><div class="barras" id="b-cargadas"></div></div>
+-          <div class="panel glass"><h2>Por usuario</h2><div class="barras" id="b-users"></div></div>
++          <div class="panel glass"><h2>Loaded skills <small>skill_load</small></h2><div class="barras" id="b-cargadas"></div></div>
++          <div class="panel glass"><h2>By user</h2><div class="barras" id="b-users"></div></div>
+         </div>
+         <div class="dos">
+-          <div class="panel glass"><h2>Top de búsquedas <small>skill_search</small></h2><div class="tabla" id="t-busquedas"></div></div>
+-          <div class="panel glass"><h2>Latencia por tool <small>ms</small></h2><div class="tabla" id="t-latencias"></div></div>
++          <div class="panel glass"><h2>Top searches <small>skill_search</small></h2><div class="tabla" id="t-busquedas"></div></div>
++          <div class="panel glass"><h2>Latency per tool <small>ms</small></h2><div class="tabla" id="t-latencias"></div></div>
+         </div>
+         <div class="dos">
+-          <div class="panel glass"><h2>Errores</h2><div class="tabla" id="t-errores"></div></div>
+-          <div class="panel glass"><h2>Nunca cargadas <small id="n-nunca"></small></h2><div class="chips" id="nunca"></div></div>
++          <div class="panel glass"><h2>Errors</h2><div class="tabla" id="t-errores"></div></div>
++          <div class="panel glass"><h2>Never loaded <small id="n-nunca"></small></h2><div class="chips" id="nunca"></div></div>
+         </div>
+       </div>
+     </section>
+ 
+     <section id="tab-logs" role="tabpanel" hidden>
+-      <div class="panel glass" style="margin-top:16px"><h2>Llamadas <small>las 300 más recientes del periodo, con estos filtros</small></h2><div class="tabla logs" id="t-logs"></div></div>
++      <div class="panel glass" style="margin-top:16px"><h2>Calls <small>the 300 most recent in the period, with these filters</small></h2><div class="tabla logs" id="t-logs"></div></div>
+     </section>
+   </main>
+ 
+   <footer>
+-    Datos: <a href="catalog.json">catalog.json</a> · generado del catálogo, sin datos de uso ni telemetría.
++    Data: <a href="catalog.json">catalog.json</a> · generated from the catalog, with no usage data or telemetry.
+   </footer>
+ </div>
+ 
+@@ -297,11 +297,16 @@ const el = (tag, attrs = {}, ...hijos) => {
+   for (const h of hijos.flat()) if (h != null) n.append(h);
+   return n;
+ };
+-const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("es-ES"));
++const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("en-US"));
++// Display labels for the catalog's fixed values; the data and the filters keep the catalog's own words.
++const LABELS = { candidata: "candidate", verificada: "verified", retirada: "retired", copia: "copy", ficha: "reference",
++  externa: "external", automatizacion: "automation", comunicacion: "communication", documentacion: "documentation",
++  empresa: "business", ia: "AI", infraestructura: "infrastructure", navegacion: "browsing", seguridad: "security" };
++const label = (v) => (Object.hasOwn(LABELS, v) ? LABELS[v] : v);
+ const guarda = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+ const lee = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+ 
+-/* ---------- tema ---------- */
++/* ---------- theme ---------- */
+ function ponTema(t) {
+   if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+   document.querySelectorAll("[data-tema]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tema === t)));
+@@ -310,7 +315,7 @@ function ponTema(t) {
+ document.querySelectorAll("[data-tema]").forEach((b) => b.addEventListener("click", () => ponTema(b.dataset.tema)));
+ ponTema(lee("tema") || "auto");
+ 
+-/* ---------- pestañas ---------- */
++/* ---------- tabs ---------- */
+ const TABS = ["explorar", "categorias", "novedades", "uso", "logs"];
+ function abreTab(t, empuja = true) {
+   if (!TABS.includes(t) || document.querySelector(`[data-tab="${t}"]`).hidden) t = "explorar";
+@@ -322,7 +327,7 @@ function abreTab(t, empuja = true) {
+ }
+ document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => abreTab(b.dataset.tab)));
+ 
+-/* ---------- catálogo ---------- */
++/* ---------- catalog ---------- */
+ let CAT = { skills: [] };
+ const F = { q: "", tema: "", rol: "", fuente: "", estado: new Set(), origen: new Set(), tipo: new Set() };
+ const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+@@ -338,14 +343,14 @@ function chips(id, prop, set) {
+   for (const [v, n] of cuenta(prop)) {
+     c.append(el("button", { type: "button", class: "chip", "aria-pressed": String(set.has(v)), onclick: (e) => {
+       set.has(v) ? set.delete(v) : set.add(v); e.currentTarget.setAttribute("aria-pressed", String(set.has(v))); pinta();
+-    } }, v, el("span", { class: "n", text: n })));
++    } }, label(v), el("span", { class: "n", text: n })));
+   }
+ }
+ 
+ function opciones(id, prop, etiqueta) {
+   const s = $(id);
+   s.replaceChildren(el("option", { value: "", text: etiqueta }));
+-  for (const [v, n] of cuenta(prop)) s.append(el("option", { value: v, text: `${v} (${n})` }));
++  for (const [v, n] of cuenta(prop)) s.append(el("option", { value: v, text: `${label(v)} (${n})` }));
+ }
+ 
+ function coincide(s) {
+@@ -356,26 +361,26 @@ function coincide(s) {
+   if (F.rol && !s.roles.includes(F.rol)) return false;
+   if (F.fuente && s.fuente !== F.fuente) return false;
+   if (!F.q) return true;
+-  const texto = norm([s.name, s.description, s.temas.join(" "), s.roles.join(" "), s.fuente].join(" "));
++  const texto = norm([s.name, s.description, s.temas.join(" "), s.temas.map(label).join(" "), s.roles.join(" "), s.fuente].join(" "));
+   return norm(F.q).split(/\s+/).filter(Boolean).every((p) => texto.includes(p));
+ }
+ 
+ function tarjeta(s) {
+-  return el("article", { class: "card glass", tabindex: "0", role: "button", "aria-label": `Ficha de ${s.name}`,
++  return el("article", { class: "card glass", tabindex: "0", role: "button", "aria-label": `Details of ${s.name}`,
+     onclick: () => abreFicha(s.name), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abreFicha(s.name); } } },
+     el("h3", { text: s.name }),
+     el("p", { text: s.description }),
+     el("div", { class: "meta" },
+-      el("span", { class: "tag " + s.estado, text: s.estado }),
+-      el("span", { class: "tag", text: s.tipo }),
+-      s.temas.slice(0, 3).map((t) => el("span", { class: "tag", text: t }))));
++      el("span", { class: "tag " + s.estado, text: label(s.estado) }),
++      el("span", { class: "tag", text: label(s.tipo) }),
++      s.temas.slice(0, 3).map((t) => el("span", { class: "tag", text: label(t) }))));
+ }
+ 
+ function pinta() {
+   const res = CAT.skills.filter(coincide);
+-  $("#n-res").textContent = `${fmt(res.length)} de ${fmt(CAT.skills.length)} skills`;
++  $("#n-res").textContent = `${fmt(res.length)} of ${fmt(CAT.skills.length)} skills`;
+   const l = $("#lista"); l.replaceChildren();
+-  if (!res.length) l.append(el("div", { class: "vacio glass", text: "Ninguna skill con esos filtros." }));
++  if (!res.length) l.append(el("div", { class: "vacio glass", text: "No skill matches these filters." }));
+   const frag = document.createDocumentFragment();
+   res.forEach((s) => frag.append(tarjeta(s)));
+   l.append(frag);
+@@ -394,7 +399,7 @@ $("#f-tema").addEventListener("change", (e) => { F.tema = e.target.value; pinta(
+ $("#f-rol").addEventListener("change", (e) => { F.rol = e.target.value; pinta(); });
+ $("#f-fuente").addEventListener("change", (e) => { F.fuente = e.target.value; pinta(); });
+ 
+-/* ---------- ficha ---------- */
++/* ---------- skill details ---------- */
+ function enlace(s) {
+   if (s.fuente && s.ruta) return `https://github.com/${s.fuente}/blob/${s.rama || "HEAD"}/${s.ruta}`;
+   if (s.url) return s.url;
+@@ -405,26 +410,26 @@ function abreFicha(nombre, empuja = true) {
+   const s = CAT.skills.find((x) => x.name === nombre);
+   if (!s) return;
+   const url = enlace(s);
+-  const cmd = [...(CAT.instalar || []), `# en la sesión: skill_load("${s.name}")`].join("\n");
++  const cmd = [...(CAT.instalar || []), `# in the session: skill_load("${s.name}")`].join("\n");
+   const fila = (k, v) => [el("dt", { text: k }), el("dd", {}, v)];
+   $("#ficha").replaceChildren(
+     el("header", {},
+       el("div", {}, el("h2", { id: "f-nombre", text: s.name }),
+-        el("div", { class: "meta", style: "margin-top:6px" }, el("span", { class: "tag " + s.estado, text: s.estado }), el("span", { class: "tag", text: "v" + (s.version ?? "?") }), el("span", { class: "tag", text: s.tipo }))),
+-      el("button", { class: "cerrar", type: "button", "aria-label": "Cerrar", text: "✕", onclick: () => $("#dlg").close() })),
++        el("div", { class: "meta", style: "margin-top:6px" }, el("span", { class: "tag " + s.estado, text: label(s.estado) }), el("span", { class: "tag", text: "v" + (s.version ?? "?") }), el("span", { class: "tag", text: label(s.tipo) }))),
++      el("button", { class: "cerrar", type: "button", "aria-label": "Close", text: "✕", onclick: () => $("#dlg").close() })),
+     el("p", { text: s.description }),
+     el("dl", {},
+-      fila("Versión", String(s.version ?? "–")),
+-      fila("Tipo", s.tipo === "ficha" ? "ficha: el cuerpo se lee de su repo de origen" : "copia: el texto entero vive en el catálogo"),
+-      fila("Origen", s.origen),
+-      fila("Temas", s.temas.length ? s.temas.join(", ") : "–"),
+-      fila("Roles", s.roles.length ? s.roles.join(", ") : "todos"),
+-      s.fuente ? fila("Fuente", s.fuente) : null,
+-      s.por_defecto ? fila("Por defecto", "sí, en " + s.por_defecto) : null,
+-      url ? fila("Enlace", el("a", { href: url, target: "_blank", rel: "noopener", text: url.replace(/^https:\/\//, "") })) : null),
+-    el("div", {}, el("div", { class: "sub", style: "margin-bottom:6px", text: "Instalar y cargar" }), el("pre", { text: cmd })),
+-    el("button", { class: "copiar", type: "button", text: "Copiar comandos", onclick: (e) => {
+-      navigator.clipboard?.writeText(cmd).then(() => { e.target.textContent = "Copiado"; setTimeout(() => (e.target.textContent = "Copiar comandos"), 1500); });
++      fila("Version", String(s.version ?? "–")),
++      fila("Type", s.tipo === "ficha" ? "reference: the body is read from its origin repository" : "copy: the full text lives in the catalog"),
++      fila("Origin", label(s.origen)),
++      fila("Topics", s.temas.length ? s.temas.map(label).join(", ") : "–"),
++      fila("Roles", s.roles.length ? s.roles.join(", ") : "everyone"),
++      s.fuente ? fila("Source", s.fuente) : null,
++      s.por_defecto ? fila("Default", "yes, in " + s.por_defecto) : null,
++      url ? fila("Link", el("a", { href: url, target: "_blank", rel: "noopener", text: url.replace(/^https:\/\//, "") })) : null),
++    el("div", {}, el("div", { class: "sub", style: "margin-bottom:6px", text: "Install and load" }), el("pre", { text: cmd })),
++    el("button", { class: "copiar", type: "button", text: "Copy commands", onclick: (e) => {
++      navigator.clipboard?.writeText(cmd).then(() => { e.target.textContent = "Copied"; setTimeout(() => (e.target.textContent = "Copy commands"), 1500); });
+     } }));
+   if (!$("#dlg").open) $("#dlg").showModal();
+   if (empuja) history.replaceState(null, "", "#skill/" + encodeURIComponent(s.name));
+@@ -432,14 +437,14 @@ function abreFicha(nombre, empuja = true) {
+ $("#dlg").addEventListener("close", () => { if (location.hash.startsWith("#skill/")) history.replaceState(null, "", "#explorar"); });
+ $("#dlg").addEventListener("click", (e) => { if (e.target === $("#dlg")) $("#dlg").close(); });
+ 
+-/* ---------- barras (un solo color: la magnitud) ---------- */
+-function barras(id, filas, alPulsar, vacio = "Sin datos en este periodo.") {
++/* ---------- bars (a single color: the magnitude) ---------- */
++function barras(id, filas, alPulsar, vacio = "No data in this period.", ver = (x) => x) {
+   const c = $(id); c.replaceChildren();
+   if (!filas.length) { c.append(el("p", { class: "nota", text: vacio })); return; }
+   const max = Math.max(...filas.map((f) => f[1]));
+   for (const [nombre, n] of filas) {
+-    c.append(alPulsar ? el("button", { type: "button", class: "nom", title: nombre, text: nombre, onclick: () => alPulsar(nombre) })
+-                      : el("span", { class: "nom", title: nombre, text: nombre }),
++    c.append(alPulsar ? el("button", { type: "button", class: "nom", title: ver(nombre), text: ver(nombre), onclick: () => alPulsar(nombre) })
++                      : el("span", { class: "nom", title: ver(nombre), text: ver(nombre) }),
+       el("div", { class: "pista" }, el("div", { class: "barra", style: `width:calc(${(100 * n) / max}% - 48px)` }), el("span", { class: "val", text: fmt(n) })));
+   }
+ }
+@@ -448,29 +453,29 @@ function categorias() {
+   const k = $("#kpis-cat"); k.replaceChildren();
+   const tile = (v, t) => el("div", { class: "kpi glass" }, el("div", { class: "v", text: fmt(v) }), el("div", { class: "k", text: t }));
+   const n = (p, v) => CAT.skills.filter((s) => s[p] === v).length;
+-  k.append(tile(CAT.skills.length, "skills"), tile(n("estado", "verificada"), "verificadas"), tile(n("estado", "candidata"), "candidatas"),
+-    tile(n("tipo", "copia"), "copias"), tile(n("tipo", "ficha"), "fichas"), tile(cuenta("temas").length, "temas"));
++  k.append(tile(CAT.skills.length, "skills"), tile(n("estado", "verificada"), "verified"), tile(n("estado", "candidata"), "candidates"),
++    tile(n("tipo", "copia"), "copies"), tile(n("tipo", "ficha"), "references"), tile(cuenta("temas").length, "topics"));
+   const filtra = (prop) => (v) => { limpia(); F[prop] = v; $("#f-" + prop).value = v; pinta(); abreTab("explorar"); };
+-  barras("#b-temas", cuenta("temas"), filtra("tema"), "Ninguna skill clasificada por tema.");
+-  barras("#b-roles", cuenta("roles"), filtra("rol"), "Ninguna skill se limita a un rol: todas valen para todos.");
+-  barras("#b-fuentes", cuenta("fuente"), filtra("fuente"), "Todas son copias: ninguna ficha.");
++  barras("#b-temas", cuenta("temas"), filtra("tema"), "No skill is classified by topic.", label);
++  barras("#b-roles", cuenta("roles"), filtra("rol"), "No skill is limited to a role: every skill suits everyone.");
++  barras("#b-fuentes", cuenta("fuente"), filtra("fuente"), "All skills are copies: no reference skills.");
+ }
+ 
+ function novedades() {
+   const c = $("#novedades"); c.replaceChildren();
+   const nv = CAT.novedades;
+-  if (!nv) { c.append(el("h2", { text: "Novedades" }), el("p", { class: "nota", text: "Este catálogo no trae un tag anterior con el que comparar." })); return; }
+-  c.append(el("h2", {}, `Novedades de ${CAT.tag || "este tag"}`, el("small", { text: `frente a ${nv.desde || "el anterior"}` })));
++  if (!nv) { c.append(el("h2", { text: "What's new" }), el("p", { class: "nota", text: "This catalog has no previous tag to compare against." })); return; }
++  c.append(el("h2", {}, `What's new in ${CAT.tag || "this tag"}`, el("small", { text: `compared with ${nv.desde || "the previous tag"}` })));
+   const bloque = (titulo, nombres, extra) => el("div", { style: "margin-top:12px" },
+     el("div", { class: "sub", style: "margin-bottom:6px", text: `${titulo} (${nombres.length})` }),
+     nombres.length ? el("div", { class: "chips" }, nombres.map((x) => el("button", { type: "button", class: "chip", onclick: () => abreFicha(x.name || x) },
+-      x.name || x, extra ? el("span", { class: "n", text: extra(x) }) : null))) : el("p", { class: "nota", text: "Ninguna." }));
+-  c.append(bloque("Nuevas", nv.nuevas), bloque("Actualizadas", nv.actualizadas, (x) => `v${x.de} → v${x.a}`),
+-    el("div", { style: "margin-top:12px" }, el("div", { class: "sub", text: `Retiradas (${nv.retiradas.length})` }),
+-      el("p", { class: "nota", text: nv.retiradas.join(", ") || "Ninguna." })));
++      x.name || x, extra ? el("span", { class: "n", text: extra(x) }) : null))) : el("p", { class: "nota", text: "None." }));
++  c.append(bloque("New", nv.nuevas), bloque("Updated", nv.actualizadas, (x) => `v${x.de} → v${x.a}`),
++    el("div", { style: "margin-top:12px" }, el("div", { class: "sub", text: `Retired (${nv.retiradas.length})` }),
++      el("p", { class: "nota", text: nv.retiradas.join(", ") || "None." })));
+ }
+ 
+-/* ---------- uso privado ---------- */
++/* ---------- private usage ---------- */
+ const TOOLS = [["skill_search", "--s1"], ["skill_load", "--s2"], ["skill_propose", "--s3"], ["skill_buscar", "--s4"]];
+ let usoPedido = 0, ultimoDia = null, porTool = {};
+ const dia = (d) => d.toISOString().slice(0, 10);
+@@ -505,14 +510,14 @@ const ocultaTip = () => { tip.style.display = "none"; };
+ function columnas(dias) {
+   const c = $("#c-dia"); c.replaceChildren();
+   $("#leyenda-dia").replaceChildren(...TOOLS.map(([t, v]) => el("span", {}, el("i", { style: `background:var(${v})` }), `${t} · ${fmt(porTool[t] || 0)}`)));
+-  if (!dias.length) { c.append(el("p", { class: "nota", text: "Sin llamadas en este periodo." })); return; }
++  if (!dias.length) { c.append(el("p", { class: "nota", text: "No calls in this period." })); return; }
+   const NS = "http://www.w3.org/2000/svg";
+   const s = (tag, a) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); return n; };
+   const W = Math.max(c.clientWidth || 600, 300), H = 240, L = 40, B = 22, T = 8;
+   const tot = dias.map((d) => TOOLS.reduce((a, [t]) => a + (d[t] || 0), 0));
+   const max = Math.max(1, ...tot);
+   const paso = Math.pow(10, Math.floor(Math.log10(max))); const tope = Math.ceil(max / paso) * paso;
+-  const svg = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Llamadas por día, apiladas por tool" });
++  const svg = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Calls per day, stacked by tool" });
+   const y = (v) => H - B - ((H - B - T) * v) / tope;
+   for (let i = 0; i <= 4; i++) {
+     const v = (tope * i) / 4;
+@@ -529,7 +534,7 @@ function columnas(dias) {
+       const y0 = y(base), y1 = y(base + n); base += n;
+       const arriba = TOOLS.slice(k + 1).every(([u]) => !(d[u] || 0));
+       const alto = Math.max(1, y0 - y1 - (base > n ? 2 : 0));
+-      // el segmento de arriba lleva el extremo redondeado (4px); la base, recta
++      // the top segment gets the rounded end (4px); the base stays square
+       const rr = arriba ? Math.min(4, alto, ancho / 2) : 0;
+       const r = s("path", { class: "seg", fill: `var(${v})`, tabindex: 0, d: `M${x},${y1 + alto}V${y1 + rr}q0,-${rr} ${rr},-${rr}h${ancho - 2 * rr}q${rr},0 ${rr},${rr}V${y1 + alto}Z` });
+       const mostrar = (e) => muestraTip(e, el("b", { text: fmt(n) }), el("div", { text: `${t} · ${d.dia}` }));
+@@ -544,7 +549,7 @@ function columnas(dias) {
+   c.append(svg);
+ }
+ 
+-function tabla(id, cab, filas, vacio = "Sin datos en este periodo.") {
++function tabla(id, cab, filas, vacio = "No data in this period.") {
+   const c = $(id); c.replaceChildren();
+   if (!filas.length) { c.append(el("p", { class: "nota", text: vacio })); return; }
+   c.append(el("table", {}, el("thead", {}, el("tr", {}, cab.map(([t, cl]) => el("th", { class: cl, text: t })))),
+@@ -562,14 +567,17 @@ async function cargaUso() {
+     pintaUso(u); pintaLogs(lg.eventos || []);
+   } catch (e) {
+     if (yo !== usoPedido) return;
+-    $("#uso-error").hidden = false; $("#uso-error").textContent = "No se pudo leer el uso: " + e.message;
++    $("#uso-error").hidden = false; $("#uso-error").textContent = "Could not read usage: " + e.message;
+   } finally {
+     if (yo === usoPedido) { $("#uso-cuerpo").classList.remove("cargando"); $("#t-logs").classList.remove("cargando"); }
+   }
+ }
++// The API's error codes are a contract shared with other consumers: the page shows them in English.
++const ERRORES = { loki_no_disponible: "Loki is not available", catalogo_no_disponible: "the catalog is not available",
++  no_encontrado: "not found" };
+ async function respuesta(r) {
+   const j = await r.json().catch(() => ({}));
+-  if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
++  if (!r.ok) throw new Error((Object.hasOwn(ERRORES, j.error) ? ERRORES[j.error] : j.error) || "HTTP " + r.status);
+   return j;
+ }
+ 
+@@ -577,45 +585,45 @@ function pintaUso(u) {
+   const k = $("#kpis-uso"); k.replaceChildren();
+   const tile = (v, t) => el("div", { class: "kpi glass" }, el("div", { class: "v", text: v }), el("div", { class: "k", text: t }));
+   const errores = u.errores.reduce((a, e) => a + e.n, 0);
+-  k.append(tile(fmt(u.total), "llamadas"), tile(fmt(u.usuarios), "usuarios"), tile(fmt(u.sesiones), "sesiones"), tile(fmt(errores), "errores"));
++  k.append(tile(fmt(u.total), "calls"), tile(fmt(u.usuarios), "users"), tile(fmt(u.sesiones), "sessions"), tile(fmt(errores), "errors"));
+   porTool = u.por_tool; ultimoDia = u.por_dia; columnas(ultimoDia);
+-  tabla("#t-dia", [["Día", "mono"], ...TOOLS.map(([t]) => [t, "num"])], u.por_dia.map((d) => [d.dia, ...TOOLS.map(([t]) => fmt(d[t] || 0))]));
++  tabla("#t-dia", [["Day", "mono"], ...TOOLS.map(([t]) => [t, "num"])], u.por_dia.map((d) => [d.dia, ...TOOLS.map(([t]) => fmt(d[t] || 0))]));
+   const sel = $("#u-user"), actual = sel.value, vistos = new Set([...sel.options].map((o) => o.value));
+   for (const [n] of u.por_user) if (n && !vistos.has(n)) sel.append(el("option", { value: n, text: n }));
+   sel.value = actual;
+   barras("#b-cargadas", u.cargadas.slice(0, 20), (n) => { $("#u-skill").value = n; cargaUso(); });
+-  barras("#b-users", u.por_user.map(([n, c]) => [n || "(sin usuario)", c]));
+-  tabla("#t-busquedas", [["Consulta"], ["Veces", "num"]], u.busquedas.map(([q, n]) => [q, fmt(n)]));
++  barras("#b-users", u.por_user.map(([n, c]) => [n || "(no user)", c]));
++  tabla("#t-busquedas", [["Query"], ["Count", "num"]], u.busquedas.map(([q, n]) => [q, fmt(n)]));
+   tabla("#t-latencias", [["Tool", "mono"], ["p50", "num"], ["p95", "num"]],
+     Object.entries(u.latencias).map(([t, l]) => [t, fmt(Math.round(l.p50)), fmt(Math.round(l.p95))]));
+-  tabla("#t-errores", [["Tool", "mono"], ["Error", "mono"], ["Veces", "num"]], u.errores.map((e) => [e.tool, e.error, fmt(e.n)]), "Sin errores en este periodo.");
++  tabla("#t-errores", [["Tool", "mono"], ["Error", "mono"], ["Count", "num"]], u.errores.map((e) => [e.tool, e.error, fmt(e.n)]), "No errors in this period.");
+   const usadas = new Set(u.cargadas.map(([n]) => n));
+   const nunca = CAT.skills.filter((s) => s.estado !== "retirada" && !usadas.has(s.name)).map((s) => s.name);
+-  $("#n-nunca").textContent = `${fmt(nunca.length)} de ${fmt(CAT.skills.length)} en el periodo`;
++  $("#n-nunca").textContent = `${fmt(nunca.length)} of ${fmt(CAT.skills.length)} in the period`;
+   $("#nunca").replaceChildren(...nunca.map((n) => el("button", { type: "button", class: "chip", text: n, onclick: () => abreFicha(n) })));
+ }
+ 
+ function pintaLogs(ev) {
+-  tabla("#t-logs", [["Hora (UTC)", "mono"], ["Usuario"], ["Tool", "mono"], ["Skill / consulta"], ["Res.", "num"], ["ms", "num"], ["Estado"], ["Sesión", "mono"]],
++  tabla("#t-logs", [["Time (UTC)", "mono"], ["User"], ["Tool", "mono"], ["Skill / query"], ["Results", "num"], ["ms", "num"], ["Status"], ["Session", "mono"]],
+     ev.map((e) => [e.ts ? e.ts.slice(5, 19).replace("T", " ") : "", e.user || "–", e.tool, e.skill || e.query || "",
+       fmt(e.results), fmt(e.duration_ms), el("span", { class: e.ok ? "ok" : "ko", text: e.ok ? "ok" : (e.error || "error") }),
+-      (e.session || "–").slice(0, 8)]), "Sin llamadas con estos filtros.");
++      (e.session || "–").slice(0, 8)]), "No calls with these filters.");
+ }
+ 
+-/* ---------- arranque ---------- */
++/* ---------- startup ---------- */
+ async function arranca() {
+   try {
+     CAT = await fetch("catalog.json").then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+   } catch (e) {
+-    $("#cabecera").textContent = "No se pudo cargar catalog.json (" + e.message + ")"; return;
++    $("#cabecera").textContent = "Could not load catalog.json (" + e.message + ")"; return;
+   }
+   $("#cabecera").textContent = `${fmt(CAT.total)} skills` + (CAT.tag ? ` · ${CAT.tag}` : "");
+   chips("#c-estado", "estado", F.estado); chips("#c-origen", "origen", F.origen); chips("#c-tipo", "tipo", F.tipo);
+-  opciones("#f-tema", "temas", "Todos los temas"); opciones("#f-rol", "roles", "Todos los roles"); opciones("#f-fuente", "fuente", "Todas las fuentes");
++  opciones("#f-tema", "temas", "All topics"); opciones("#f-rol", "roles", "All roles"); opciones("#f-fuente", "fuente", "All sources");
+   $("#dl-skills").replaceChildren(...CAT.skills.map((s) => el("option", { value: s.name })));
+   pinta(); categorias(); novedades();
+   periodo(7);
+-  // Las pestañas privadas solo existen donde hay API de uso (el panel con login); en la web pública no responde.
++  // The private tabs only exist where the usage API answers (the panel behind a login); the public site has no such API.
+   try {
+     const r = await fetch("api/uso?" + filtrosUso());
+     if (r.ok && (r.headers.get("content-type") || "").includes("json")) document.querySelectorAll(".privada").forEach((b) => (b.hidden = false));
+diff --git a/tests/test_panel.py b/tests/test_panel.py
+index a631f55..27b6bf3 100644
+--- a/tests/test_panel.py
++++ b/tests/test_panel.py
+@@ -114,11 +114,28 @@ def test_novedades_frente_a_main_de_hace_una_semana(monkeypatch):
+ 
+ 
+ def test_catalogo_json_de_otra_instalacion_sin_github(monkeypatch, tmp_path):
+-    """SC-6983: con CATALOGO_JSON (CloudBlue) se sirve ese fichero, el público, y nunca el main privado por GitHub."""
+-    monkeypatch.setattr(panel.github, "desde_entorno", lambda: pytest.fail("con CATALOGO_JSON no se va a GitHub"))
++    """SC-6983: with CATALOG_JSON (CloudBlue) the panel serves that file, the public one, never the private main."""
++    monkeypatch.setattr(panel.github, "desde_entorno", lambda: pytest.fail("with CATALOG_JSON there is no GitHub call"))
+     f = tmp_path / "catalog.json"
+     f.write_bytes(b'{"skills": []}')
+-    monkeypatch.setattr(panel, "CATALOGO_JSON", str(f))
++    monkeypatch.setattr(panel, "CATALOG_JSON", str(f))
+     assert panel.catalogo_json() == b'{"skills": []}'
+-    monkeypatch.setattr(panel, "CATALOGO_JSON", str(tmp_path / "no-existe.json"))
++    monkeypatch.setattr(panel, "CATALOG_JSON", str(tmp_path / "no-existe.json"))
+     assert panel.catalogo_json() is None, "sin el fichero: 502 catalogo_no_disponible, no el privado"
++
++
++def test_former_env_names_are_deprecated_aliases(monkeypatch):
++    """CATALOG_JSON and LOKI_RETENTION_DAYS win; CATALOGO_JSON and LOKI_RETENCION_DIAS are read only without them."""
++    import importlib
++    for k in ("CATALOG_JSON", "CATALOGO_JSON", "LOKI_RETENTION_DAYS", "LOKI_RETENCION_DIAS"):
++        monkeypatch.delenv(k, raising=False)
++    try:
++        monkeypatch.setenv("CATALOGO_JSON", "/old.json")
++        monkeypatch.setenv("LOKI_RETENCION_DIAS", "7")
++        assert (importlib.reload(panel).CATALOG_JSON, panel.RETENTION_DAYS) == ("/old.json", 7)
++        monkeypatch.setenv("CATALOG_JSON", "/new.json")
++        monkeypatch.setenv("LOKI_RETENTION_DAYS", "9")
++        assert (importlib.reload(panel).CATALOG_JSON, panel.RETENTION_DAYS) == ("/new.json", 9)
++    finally:
++        monkeypatch.undo()
++        importlib.reload(panel)
+diff --git a/tools/panel.py b/tools/panel.py
+index e66678b..1d50c7c 100644
+--- a/tools/panel.py
++++ b/tools/panel.py
+@@ -1,21 +1,22 @@
+ #!/usr/bin/env python3
+-"""panel — el explorador del catálogo con el uso del MCP alojado, para la casa (SC-6842).
++"""panel: the catalog explorer plus the usage of the hosted MCP, for the home installation (SC-6842).
+ 
+-    /opt/venv/bin/python /app/tools/panel.py        (Deployment skills-panel; PORT, 8080 por defecto)
++    /opt/venv/bin/python /app/tools/panel.py        (Deployment skills-panel; PORT, 8080 by default)
+ 
+-`/` es la misma página que el explorador público (`publico/plantilla/docs/index.html`); aquí además responde
+-`api/uso`, así que enseña las pestañas Uso y Logs. `/catalog.json` es el catálogo ENTERO de la rama principal (tarball
+-de GitHub, cada TTL; lo que no valida no entra, como en el MCP), con sus novedades frente a main de hace NOVEDADES_DIAS
+-días (SC-6852: el DGX dashboard las enseña en su pestaña Novedades). `/api/uso` y `/api/logs` preguntan a Loki (LOKI_URL)
+-por las líneas `skills.tools_call` que escribe el MCP (skills_mcp/server.py, `_uso`): Loki nunca llega al navegador.
++`/` is the same page as the public explorer (`publico/plantilla/docs/index.html`); here it also answers `api/uso`, so
++it shows the Usage and Logs tabs. `/catalog.json` is the WHOLE catalog of the main branch (GitHub tarball, every TTL;
++whatever does not validate stays out, as in the MCP), with what is new compared with main NOVEDADES_DIAS days ago
++(SC-6852: the DGX dashboard shows it in its What's new tab). `/api/uso` and `/api/logs` ask Loki (LOKI_URL) for the
++`skills.tools_call` lines the MCP writes (skills_mcp/server.py, `_uso`): Loki never reaches the browser.
+ 
+-Filtros: desde/hasta (AAAA-MM-DD, UTC; como mucho RETENCION días atrás), user, skill y tool, validados antes de entrar en
+-LogQL. El login no es de aquí: lo pone la IngressRoute (sso-chain, Keycloak) o, para el DGX dashboard, su backend (JWT
+-verificado; SC-6852), y la NetworkPolicy solo deja entrar a Traefik y a ese backend.
++Filters: from/to (`desde`/`hasta`, YYYY-MM-DD, UTC; at most RETENTION_DAYS back), user, skill and tool, validated before
++they enter LogQL. The login is not handled here: the IngressRoute (sso-chain, Keycloak) or, for the DGX dashboard, its
++backend (verified JWT; SC-6852) puts it in front, and the NetworkPolicy only lets in Traefik and that backend.
+ 
+-Otra instalación (CloudBlue, SC-6983) usa la misma imagen con otro entorno: CATALOGO_JSON sirve un catalog.json ya
+-generado (el del repo público) en vez del main privado; LOKI_SELECTOR lee otras líneas con la forma del contrato (el
+-access log de su gateway, ARCHITECTURE.md § Otra instalación) y LOKI_RETENCION_DIAS es la retención de su Loki.
++Another installation (CloudBlue, SC-6983) runs the same image with another environment: CATALOG_JSON serves an already
++generated catalog.json (the public repository's) instead of the private main; LOKI_SELECTOR reads other lines shaped
++like the contract (its gateway access log; ARCHITECTURE.md, CloudBlue section) and LOKI_RETENTION_DAYS is its Loki
++retention. The former names CATALOGO_JSON and LOKI_RETENCION_DIAS are still read, as deprecated aliases.
+ """
+ import datetime as dt
+ import json
+@@ -41,16 +42,17 @@ HTML = os.path.join(RAIZ, "publico", "plantilla", "docs", "index.html")
+ # CONTRACT: skills.uso.tools_call.v1
+ SELECTOR = os.environ.get(
+     "LOKI_SELECTOR", '{namespace="skills-catalog", container="skills-mcp"} |= "skills.tools_call" | json | __error__=""')
+-CATALOGO_JSON = os.environ.get("CATALOGO_JSON")
++CATALOG_JSON = os.environ.get("CATALOG_JSON") or os.environ.get("CATALOGO_JSON")  # CATALOGO_JSON: deprecated
+ TOOLS = ("skill_search", "skill_load", "skill_propose", "skill_buscar")
+ USUARIO = re.compile(r"^[\w.@+-]{1,64}$")
+-RETENCION = int(os.environ.get("LOKI_RETENCION_DIAS", "14"))  # días: retention_period de Loki (en casa, 336 h)
++# days: Loki retention_period (336 h at home); LOKI_RETENCION_DIAS is the deprecated name
++RETENTION_DAYS = int(os.environ.get("LOKI_RETENTION_DAYS") or os.environ.get("LOKI_RETENCION_DIAS") or "14")
+ LOGS_MAX = 300
+ TTL = 300
+ NOVEDADES_DIAS = 7
+ HTTP = httpx.Client(timeout=30)
+ _cat = {"t": None, "json": None}
+-_antes = {}  # sha de main de hace NOVEDADES_DIAS días → {nombre: version}: cambia una vez al día
++_antes = {}  # sha of main NOVEDADES_DIAS days ago -> {name: version}: changes once a day
+ 
+ 
+ def _versiones(textos):
+@@ -58,7 +60,7 @@ def _versiones(textos):
+ 
+ 
+ def novedades(gh, ahora):
+-    """Qué cambió en main desde hace NOVEDADES_DIAS días (el último commit antes de esa medianoche UTC)."""
++    """What changed in main since NOVEDADES_DIAS days ago (the last commit before that UTC midnight)."""
+     desde = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=NOVEDADES_DIAS)).date().isoformat()
+     r = gh.http.get(gh._ruta("repos", gh.repo, "commits"), params={"sha": "main", "until": f"{desde}T00:00:00Z", "per_page": 1},
+                     headers=gh._h(gh._token()))
+@@ -71,13 +73,13 @@ def novedades(gh, ahora):
+ 
+ 
+ def catalogo_json():
+-    """El catálogo de la rama principal en la forma del explorador; si GitHub falla, el último bueno."""
+-    if CATALOGO_JSON:  # otra instalación: solo el catálogo público, sin GitHub ni el main privado
++    """The main branch catalog in the explorer's shape; if GitHub fails, the last good one."""
++    if CATALOG_JSON:  # another installation: only the public catalog, no GitHub and no private main
+         try:
+-            with open(CATALOGO_JSON, "rb") as f:
++            with open(CATALOG_JSON, "rb") as f:
+                 return f.read()
+         except OSError as e:
+-            print(f"panel: CATALOGO_JSON no se lee ({type(e).__name__})", file=sys.stderr)
++            print(f"panel: CATALOG_JSON is not readable ({type(e).__name__})", file=sys.stderr)
+             return None
+     if _cat["json"] is None or time.monotonic() - _cat["t"] >= TTL:
+         try:
+@@ -88,35 +90,35 @@ def catalogo_json():
+             textos = {n: t for n, t in textos.items() if not validar_texto(t, n, None, triples)[0]}
+             try:
+                 nov = novedades(gh, textos)
+-            except Exception as e:  # sin novedades el catálogo se sirve igual
+-                print(f"panel: novedades no calculadas ({type(e).__name__})", file=sys.stderr)
++            except Exception as e:  # without what is new, the catalog is served anyway
++                print(f"panel: what is new not computed ({type(e).__name__})", file=sys.stderr)
+                 nov = None
+             _cat["json"] = json.dumps(genera_publico.catalogo_json(
+                 textos, fuentes, tag=None, repo=gh.repo, ref="main", base="skills/", novedades=nov,
+-                instalar=["# sesiones de casa: el MCP skills de la gateway ya lo trae"]), ensure_ascii=False).encode()
+-        except Exception as e:  # solo el tipo: el texto de un error HTTP lleva la URL con su token
+-            print(f"panel: catálogo no recargado ({type(e).__name__})", file=sys.stderr)
++                instalar=["# home sessions: the gateway skills MCP already has it"]), ensure_ascii=False).encode()
++        except Exception as e:  # the type only: the text of an HTTP error carries the URL with its token
++            print(f"panel: catalog not reloaded ({type(e).__name__})", file=sys.stderr)
+         _cat["t"] = time.monotonic()
+     return _cat["json"]
+ 
+ 
+ def filtros(q):
+-    """(inicio, fin, filtro LogQL) de los parámetros, validados; ValueError con el motivo si no."""
++    """(start, end, LogQL filter) from the parameters, validated; ValueError with the reason otherwise."""
+     hoy = dt.datetime.now(dt.timezone.utc).date()
+     try:
+         hasta = min(dt.date.fromisoformat(q.get("hasta") or hoy.isoformat()), hoy)
+         desde = max(dt.date.fromisoformat(q.get("desde") or (hasta - dt.timedelta(days=6)).isoformat()),
+-                    hoy - dt.timedelta(days=RETENCION - 1))
++                    hoy - dt.timedelta(days=RETENTION_DAYS - 1))
+     except ValueError:
+-        raise ValueError("fecha inválida: AAAA-MM-DD") from None
++        raise ValueError("invalid date: YYYY-MM-DD") from None
+     if desde > hasta:
+-        raise ValueError("desde es posterior a hasta")
++        raise ValueError("the start date is after the end date")
+     f = ""
+-    # fullmatch: con `match`, `$` deja pasar un salto de línea final (security, SC-6842)
++    # fullmatch: with `match`, `$` lets a trailing newline through (security, SC-6842)
+     for clave, valida in (("user", USUARIO.fullmatch), ("skill", NOMBRE_SKILL.fullmatch), ("tool", TOOLS.__contains__)):
+         v = q.get(clave)
+         if v and not valida(v):
+-            raise ValueError(f"{clave} inválido")
++            raise ValueError(f"invalid {clave}")
+         f += f' | {clave}="{v}"' if v else ""
+     inicio = dt.datetime.combine(desde, dt.time(), dt.timezone.utc)
+     return inicio, dt.datetime.combine(hasta + dt.timedelta(days=1), dt.time(), dt.timezone.utc), f
+@@ -158,7 +160,7 @@ def uso(q):
+         r = {k: v.result() for k, v in fut.items()}
+         por_dia = {}
+         for serie in dia.result():
+-            for t, n in serie["values"]:  # el punto t cuenta (t-1d, t]: es el día anterior
++            for t, n in serie["values"]:  # point t counts (t-1d, t]: it is the previous day
+                 d = (dt.datetime.fromtimestamp(t, dt.timezone.utc) - dt.timedelta(days=1)).date().isoformat()
+                 por_dia.setdefault(d, {"dia": d})[serie["metric"].get("tool", "")] = int(float(n))
+     enteros = lambda filas: [[a, int(n)] for a, n in filas]  # noqa: E731
+@@ -190,6 +192,8 @@ def logs(q):
+ 
+ 
+ class Panel(BaseHTTPRequestHandler):
++    # The error codes (catalogo_no_disponible, no_encontrado, loki_no_disponible) belong to the contract
++    # http.skills-panel.api.v1 that the DGX dashboard consumes: they stay as they are; the page shows them in English.
+     def _responde(self, codigo, cuerpo, tipo="application/json"):
+         self.send_response(codigo)
+         self.send_header("Content-Type", f"{tipo}; charset=utf-8")
+@@ -218,10 +222,10 @@ class Panel(BaseHTTPRequestHandler):
+         except ValueError as e:
+             return self._responde(400, json.dumps({"error": str(e)}, ensure_ascii=False).encode())
+         except httpx.HTTPError as e:
+-            print(f"panel: Loki no responde ({type(e).__name__})", file=sys.stderr)
++            print(f"panel: Loki is not answering ({type(e).__name__})", file=sys.stderr)
+             return self._responde(502, b'{"error":"loki_no_disponible"}')
+ 
+-    def log_message(self, fmt, *args):  # una línea por petición, sin la query (lleva filtros de usuario)
++    def log_message(self, fmt, *args):  # one line per request, without the query (it carries user filters)
+         print(f"panel: {self.command} {urlparse(self.path).path} {args[1] if len(args) > 1 else ''}", file=sys.stderr)
+ 
+ 
